@@ -1,0 +1,36 @@
+# Secrets and local environment
+.env
+*.env
+appsettings.Development.json
+appsettings.Production.json
+
+# Dependencies and build output
+node_modules/
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# Local databases and runtime files
+*.db
+*.db-shm
+*.db-wal
+
+# Therapist uploads
+MindBalance.Api/wwwroot/uploads/
+
+# Test artifacts that contain session tokens
+make the repo/_extract/full_test_results.json
+
+# Reference material from another student report
+make the repo/Report-MariaWaked-230239.docx
+make the repo/_extract/maria_report.txt
+make the repo/_extract/maria_styles.txt
+make the repo/_extract/sample_media/
+make the repo/_extract/sample_slides/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store

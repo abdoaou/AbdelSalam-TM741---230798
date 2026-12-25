@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intake | MindBalance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <link rel="stylesheet" href="care.css" />
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+    <div class="care-page">
+      <div class="care-hero">
+        <h1>Short intake</h1>
+        <p>Tell us your goals, concerns, language, preferred therapist gender, and budget so we can recommend matches.</p>
+      </div>
+      <form class="care-card care-form" id="intakeForm">
+        <label>Goals</label>
+        <textarea name="goals" rows="3" placeholder="e.g. sleep better, manage anxiety"></textarea>
+        <label>Concerns</label>
+        <textarea name="concerns" rows="3" placeholder="e.g. stress, grief, relationships"></textarea>
+        <label>Preferred language</label>
+        <input name="preferredLanguage" placeholder="English, Arabic, French..." />
+        <label>Preferred therapist gender</label>
+        <select name="preferredTherapistGender">
+          <option value="any">No preference</option>
+          <option>Female</option>
+          <option>Male</option>
+          <option>Non-binary</option>
+        </select>
+        <label>Budget per session (USD)</label>
+        <input name="budget" type="number" min="0" step="1" />
+        <p class="alert-inline" id="intakeError"></p>
+        <button class="mb-btn" type="submit">Save and see matches</button>
+      </form>
+    </div>
+    <div id="footer-root" class="mb-footer-host"></div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script src="js/care.js"></script>
+    <script>
+      if (!requireRole(["Patient"])) { /* redirected */ }
+      careFetch("/care/intake").then((result) => {
+        const data = result.data;
+        if (!data) return;
+        intakeForm.goals.value = data.goals || "";
+        intakeForm.concerns.value = data.concerns || "";
+        intakeForm.preferredLanguage.value = data.preferredLanguage || "";
+        intakeForm.preferredTherapistGender.value = data.preferredTherapistGender || "any";
+        intakeForm.budget.value = data.budget || "";
+      }).catch(() => {});
+      intakeForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(intakeForm);
+        try {
+          await careFetch("/care/intake", {
+            method: "POST",
+            body: JSON.stringify({
+              goals: fd.get("goals"),
+              concerns: fd.get("concerns"),
+              preferredLanguage: fd.get("preferredLanguage"),
+              preferredTherapistGender: fd.get("preferredTherapistGender"),
+              budget: fd.get("budget") ? Number(fd.get("budget")) : null
+            })
+          });
+          location.href = "client.html";
+        } catch (err) { intakeError.textContent = err.message; }
+      };
+    </script>
+  </body>
+</html>

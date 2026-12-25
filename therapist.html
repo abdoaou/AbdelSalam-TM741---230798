@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>MindBalance · Therapist portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@600&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="therapist.css?v=past-slot" />
+</head>
+<body class="therapist-home">
+  <div id="bar"></div>
+  <nav>
+    <a class="logo" href="#home">MindBalance</a>
+    <a href="#home">Therapist Home</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#clients">Clients</a>
+    <a href="#chat">Chat</a>
+    <a href="community.html">Groups</a>
+    <a class="gear" href="settings.html" aria-label="Settings">⚙</a>
+    <a class="signout" href="#" id="therapistSignOut">Sign out</a>
+  </nav>
+  <main id="home">
+    <div class="two wide">
+      <section class="card hero">
+        <div>
+          <h1 id="therapistHello">Welcome</h1>
+          <p>A calm, private space to manage your calendar, clients, session notes, homework, and practice earnings.</p>
+        </div>
+        <svg class="art" viewBox="0 0 220 180" role="img" aria-label="Two armchairs and a plant">
+          <circle class="float" cx="110" cy="55" r="34" fill="#f4dfc3"/>
+          <g fill="#c49a6c"><rect x="18" y="92" width="54" height="55" rx="18"/><rect x="10" y="122" width="72" height="28" rx="10"/></g>
+          <g fill="#8fa38c"><rect x="148" y="92" width="54" height="55" rx="18"/><rect x="138" y="122" width="72" height="28" rx="10"/></g>
+          <g class="leaf" fill="#748a72"><ellipse cx="98" cy="105" rx="9" ry="23" transform="rotate(-30 98 105)"/><ellipse cx="122" cy="105" rx="9" ry="23" transform="rotate(30 122 105)"/><ellipse cx="110" cy="94" rx="9" ry="27"/></g>
+          <path d="M94 128h32l-6 24h-20Z" fill="#5a4635"/>
+          <path d="M5 154H215" stroke="#ede3d8" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </section>
+      <section class="card today">
+        <p>Today</p>
+        <h2 id="todayLabel">Practice overview</h2>
+        <p>Keep availability current, review client progress, and join upcoming sessions from one professional dashboard.</p>
+        <svg class="wave" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30Q100 0 200 30T400 30T600 30T800 30V60H0Z" fill="#fff" opacity=".18"/></svg>
+      </section>
+    </div>
+
+    <div class="stats">
+      <div class="card">Open slots<span class="num" id="statSlots">0</span></div>
+      <div class="card">Appointments<span class="num" id="statAppointments">0</span></div>
+      <div class="card">Clients<span class="num" id="statClients">0</span></div>
+      <div class="card">Pending payout<span class="num" id="statPayout">$0.00</span></div>
+    </div>
+
+    <div class="chips">
+      <a href="#calendar">Calendar</a>
+      <a href="#clients">Clients</a>
+      <a href="#chat">Chat</a>
+      <a href="#notes">Private notes</a>
+      <a href="#homework">Homework</a>
+      <a href="#earnings">Earnings</a>
+      <a href="#groups">Groups</a>
+    </div>
+
+    <p class="status" id="wsError"></p>
+
+    <div class="two wide">
+      <section class="card" id="calendar">
+        <h2>Availability</h2>
+        <p>Publish the hours clients can book. Open slots appear in the directory as soon as they are saved.</p>
+        <form id="slotForm">
+          <div class="two">
+            <label>Starts<input name="startsAt" type="datetime-local" required /></label>
+            <label>Ends<input name="endsAt" type="datetime-local" required /></label>
+          </div>
+          <button type="submit">Save slot</button>
+          <div class="msg" id="slotMsg" role="status"></div>
+        </form>
+        <h3>Your slots</h3>
+        <div id="slotList"><div class="empty">No availability published yet.</div></div>
+        <h3>Appointment history</h3>
+        <div id="historyList"><div class="empty">No appointments yet.</div></div>
+      </section>
+      <section class="card" id="earnings">
+        <h2>Earnings</h2>
+        <p>A clear view of completed session value, platform fee, and the amount still pending payout.</p>
+        <div id="earnBox">
+          <div class="money">Total earned<b>$0.00</b></div>
+          <div class="money">Pending payout<b>$0.00</b></div>
+          <div class="money">Platform fee<b>$0.00</b></div>
+        </div>
+        <svg class="art float" style="display:block;margin:30px auto" viewBox="0 0 200 130" aria-hidden="true">
+          <g fill="#c49a6c"><rect x="30" y="85" width="30" height="35" rx="6" opacity=".45"/><rect x="85" y="60" width="30" height="60" rx="6" opacity=".7"/><rect x="140" y="30" width="30" height="90" rx="6"/></g>
+          <path d="M30 65Q90 50 155 10" fill="none" stroke="#748a72" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </section>
+    </div>
+
+    <section class="card" id="clients">
+      <h2>Clients and progress</h2>
+      <p>Review who you are seeing, open the pre-exam brief, chat privately, and check recent mood history before the next session.</p>
+      <div id="clientList">
+        <div class="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="9"/><path d="M8 43c2-22 30-22 32 0"/></svg>No clients yet. New bookings will appear here.</div>
+      </div>
+    </section>
+
+    <section class="card" id="chat">
+      <h2>Private chat</h2>
+      <p>Open an encrypted 1-to-1 conversation with a client. Chat becomes available after a client books with you.</p>
+      <div id="chatList">
+        <div class="empty"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 9h36v25H22L11 43v-9H6Z"/></svg>No chat threads yet. After a client books a session, they will appear here.</div>
+      </div>
+    </section>
+
+    <div class="two">
+      <section class="card" id="notes">
+        <h2>Private session note</h2>
+        <p>Notes stay visible only to you and are never shown in the client portal.</p>
+        <form id="noteForm">
+          <label>Client ID<input name="clientID" type="number" placeholder="Client ID" required /></label>
+          <label>Note<textarea name="body" required placeholder="Clinical observations, follow-up, or session summary"></textarea></label>
+          <button type="submit">Save note</button>
+          <div class="msg" id="noteMsg" role="status"></div>
+        </form>
+      </section>
+      <section class="card" id="homework">
+        <h2>Assign homework</h2>
+        <p>Send a short practice task the client can complete between sessions.</p>
+        <form id="hwForm">
+          <label>Client ID<input name="clientID" type="number" placeholder="Client ID" required /></label>
+          <label>Title<input name="title" placeholder="Grounding practice" required /></label>
+          <label>Instructions<textarea name="instructions" required placeholder="What should the client do, and how often?"></textarea></label>
+          <button type="submit">Assign homework</button>
+          <div class="msg" id="hwMsg" role="status"></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card" id="groups">
+      <h2>Groups</h2>
+      <p>Open moderated rooms and psychologist-led support groups.</p>
+      <a class="group-link" href="community.html">Open community groups</a>
+    </section>
+  </main>
+  <div class="avail-popup" id="availPopup" hidden>
+    <div class="avail-popup-overlay" data-avail-close="1"></div>
+    <div class="avail-popup-card" role="dialog" aria-modal="true" aria-labelledby="availPopupTitle">
+      <button type="button" class="avail-popup-close" id="availPopupClose" aria-label="Close">&times;</button>
+      <svg class="avail-popup-art" viewBox="0 0 220 120" role="img" aria-label="Calendar with open hours">
+        <rect x="28" y="22" width="164" height="84" rx="16" fill="#faf6f1" stroke="#ede3d8"/>
+        <rect x="28" y="22" width="164" height="24" rx="16" fill="#5a4635"/>
+        <rect x="28" y="34" width="164" height="12" fill="#5a4635"/>
+        <circle cx="52" cy="34" r="4" fill="#c49a6c"/>
+        <circle cx="168" cy="34" r="4" fill="#c49a6c"/>
+        <g fill="#c49a6c">
+          <rect x="48" y="58" width="28" height="16" rx="6"/>
+          <rect x="86" y="58" width="28" height="16" rx="6" opacity=".7"/>
+          <rect x="124" y="58" width="28" height="16" rx="6" opacity=".45"/>
+        </g>
+        <g fill="#8fa38c">
+          <rect x="48" y="82" width="28" height="12" rx="6" opacity=".8"/>
+          <rect x="86" y="82" width="28" height="12" rx="6"/>
+        </g>
+      </svg>
+      <p class="avail-popup-kicker">Before clients can book</p>
+      <h2 id="availPopupTitle">Set your availability</h2>
+      <p id="availPopupText">Publish the hours you are free. Clients can only register for a session with you after those times are saved on your calendar.</p>
+      <div class="avail-popup-actions">
+        <button type="button" id="availPopupSet">Set availability</button>
+        <button type="button" class="soft" id="availPopupLater">Later</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="tpToast" role="status"></div>
+  <script src="js/portal.js"></script>
+  <script src="js/care.js"></script>
+  <script>
+    if (!requireRole(["Therapist"])) {
+      throw new Error("Therapist sign-in required");
+    }
+    const user = mbUser();
+    const name = user.displayName || user.fullName || "therapist";
+    therapistHello.textContent = "Welcome, " + name;
+    todayLabel.textContent = new Date().toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+
+    document.getElementById("therapistSignOut").addEventListener("click", (event) => {
+      event.preventDefault();
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("userData");
+      location.href = "Home.html";
+    });
+
+    document.documentElement.classList.add("js");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".card").forEach((card) => io.observe(card));
+    addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+    }, { passive: true });
+
+    function parseWhen(value) {
+      if (!value) return null;
+      const text = String(value);
+      const hasZone = /Z$|[+-]\d{2}:\d{2}$/.test(text);
+      return new Date(hasZone ? text : text + "Z");
+    }
+
+    function formatWhen(value) {
+      const date = parseWhen(value);
+      if (!date) return "";
+      return date.toLocaleString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function slotIsUpcoming(slot) {
+      const start = parseWhen(slot.startsAt);
+      return !!(start && start > new Date());
+    }
+
+    function initials(name) {
+      return String(name || "C")
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    function showToast(message) {
+      tpToast.textContent = message;
+      tpToast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => tpToast.classList.remove("show"), 2400);
+    }
+
+    const availPopup = document.getElementById("availPopup");
+    function openAvailPopup(openCount) {
+      const text = document.getElementById("availPopupText");
+      if (openCount === 0) {
+        text.textContent = "You have no open hours yet. Set the times you are free so clients can find you and register for a session.";
+      } else {
+        text.textContent = "Keep your free hours up to date. Clients can only register for a session with you when those times are saved on your calendar.";
+      }
+      availPopup.hidden = false;
+      document.body.classList.add("avail-popup-open");
+      document.getElementById("availPopupSet").focus();
+    }
+    function closeAvailPopup() {
+      availPopup.hidden = true;
+      document.body.classList.remove("avail-popup-open");
+    }
+    function goToAvailability() {
+      closeAvailPopup();
+      const calendar = document.getElementById("calendar");
+      calendar.scrollIntoView({ behavior: "smooth", block: "start" });
+      const startInput = slotForm.querySelector('input[name="startsAt"]');
+      if (startInput) startInput.focus();
+    }
+    document.getElementById("availPopupSet").onclick = goToAvailability;
+    document.getElementById("availPopupLater").onclick = closeAvailPopup;
+    document.getElementById("availPopupClose").onclick = closeAvailPopup;
+    availPopup.addEventListener("click", (event) => {
+      if (event.target.dataset.availClose) closeAvailPopup();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !availPopup.hidden) closeAvailPopup();
+    });
+
+    function emptyState(text, icon) {
+      return `<div class="empty">${icon || ""}${text}</div>`;
+    }
+
+    async function refresh() {
+      const history = await careFetch("/appointments");
+      const appointments = history.data || [];
+      historyList.innerHTML = appointments.map((a) => `
+        <article class="row">
+          <div>
+            <strong>Client ${a.clientID}</strong>
+            <div class="meta">${a.sessionType} · ${formatWhen(a.startsAt)}</div>
+          </div>
+          <div class="row-actions">
+            <span class="badge ${String(a.status || "").toLowerCase() === "confirmed" ? "is-confirmed" : ""}">${a.status || "scheduled"}</span>
+            <a class="action" href="session.html?id=${a.appointmentID}">Join</a>
+          </div>
+        </article>`).join("") || emptyState("No appointments yet.");
+
+      const slots = await careFetch("/workspace/availability");
+      const slotRows = slots.data || [];
+      slotList.innerHTML = slotRows.map((s) => `
+        <article class="row">
+          <div>
+            <strong>${formatWhen(s.startsAt)}</strong>
+            <div class="meta">Until ${formatWhen(s.endsAt)}</div>
+          </div>
+          <span class="badge ${s.isBooked ? "is-booked" : slotIsUpcoming(s) ? "is-open" : "is-past"}">${s.isBooked ? "Booked" : slotIsUpcoming(s) ? "Open" : "Past"}</span>
+        </article>`).join("") || emptyState("No availability published yet.");
+
+      const clients = await careFetch("/workspace/clients");
+      const clientRows = clients.data || [];
+      clientList.innerHTML = clientRows.map((c) => `
+        <article class="client">
+          <div class="avatar">${initials(c.name)}</div>
+          <h3>${c.name}</h3>
+          <div class="meta">ID ${c.userID} · ${c.appointments} sessions · last mood ${c.lastMood || "n/a"} · ${c.hasBrief ? "check-in ready" : "no check-in yet"}</div>
+          <div class="row-actions">
+            <a class="action" href="client-brief.html?client=${c.userID}#client=${c.userID}" onclick="sessionStorage.setItem('briefClientId','${c.userID}')">Pre-exam brief</a>
+            <a class="action" href="chat.html?client=${c.userID}">Chat</a>
+            <button class="soft" type="button" onclick="showProgress(${c.userID})">Progress</button>
+          </div>
+          <div class="progress" id="prog-${c.userID}"></div>
+        </article>`).join("") || emptyState(
+          "No clients yet. New bookings will appear here.",
+          `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="9"/><path d="M8 43c2-22 30-22 32 0"/></svg>`
+        );
+      if (clientRows.length) clientList.classList.add("client-grid");
+      else clientList.classList.remove("client-grid");
+
+      chatList.innerHTML = clientRows.map((c) => `
+        <article class="row">
+          <div>
+            <strong>${c.name}</strong>
+            <div class="meta">Private 1-to-1 chat · client ID ${c.userID}</div>
+          </div>
+          <a class="action" href="chat.html?client=${c.userID}">Open chat</a>
+        </article>`).join("") || emptyState(
+          "No chat threads yet. After a client books a session, they will appear here.",
+          `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 9h36v25H22L11 43v-9H6Z"/></svg>`
+        );
+
+      const earn = await careFetch("/workspace/earnings");
+      const money = (value) => "$" + Number(value || 0).toFixed(2);
+      earnBox.innerHTML = `
+        <div class="money">Total earned<b>${money(earn.data.total)}</b></div>
+        <div class="money">Pending payout<b>${money(earn.data.payoutPending)}</b></div>
+        <div class="money">Platform fee<b>${money(earn.data.platformFee)}</b></div>`;
+
+      const openCount = slotRows.filter((s) => !s.isBooked && slotIsUpcoming(s)).length;
+      statSlots.textContent = openCount;
+      statAppointments.textContent = appointments.length;
+      statClients.textContent = clientRows.length;
+      statPayout.textContent = money(earn.data.payoutPending);
+      return openCount;
+    }
+
+    window.showProgress = async (id) => {
+      const result = await careFetch("/workspace/progress/" + id);
+      const scores = (result.data.moods || []).map((m) => m.score);
+      document.getElementById("prog-" + id).textContent =
+        "Mood history: " + (scores.join(", ") || "none yet");
+    };
+
+    slotForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(slotForm);
+      slotMsg.textContent = "";
+      const startsAt = new Date(fd.get("startsAt"));
+      const endsAt = new Date(fd.get("endsAt"));
+      if (!(startsAt > new Date())) {
+        slotMsg.textContent = "Start time must be in the future. Clients can only book upcoming hours.";
+        return;
+      }
+      if (!(endsAt > startsAt)) {
+        slotMsg.textContent = "End time must be after start time.";
+        return;
+      }
+      try {
+        await careFetch("/workspace/availability", {
+          method: "POST",
+          body: JSON.stringify({ startsAt: fd.get("startsAt"), endsAt: fd.get("endsAt") })
+        });
+        slotForm.reset();
+        slotMsg.textContent = "Availability saved.";
+        showToast("Availability saved");
+        refresh();
+      } catch (err) {
+        slotMsg.textContent = err.message;
+        wsError.textContent = err.message;
+      }
+    };
+
+    noteForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(noteForm);
+      noteMsg.textContent = "";
+      try {
+        await careFetch("/workspace/notes", {
+          method: "POST",
+          body: JSON.stringify({ clientID: Number(fd.get("clientID")), body: fd.get("body") })
+        });
+        noteForm.reset();
+        noteMsg.textContent = "Private note saved.";
+        showToast("Private note saved");
+      } catch (err) {
+        noteMsg.textContent = err.message;
+        wsError.textContent = err.message;
+      }
+    };
+
+    hwForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(hwForm);
+      hwMsg.textContent = "";
+      try {
+        await careFetch("/workspace/homework", {
+          method: "POST",
+          body: JSON.stringify({
+            clientID: Number(fd.get("clientID")),
+            title: fd.get("title"),
+            instructions: fd.get("instructions")
+          })
+        });
+        hwForm.reset();
+        hwMsg.textContent = "Homework assigned.";
+        showToast("Homework assigned");
+      } catch (err) {
+        hwMsg.textContent = err.message;
+        wsError.textContent = err.message;
+      }
+    };
+
+    function scrollToHash() {
+      const id = (location.hash || "").replace("#", "");
+      const target = id && document.getElementById(id);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    window.addEventListener("hashchange", scrollToHash);
+    refresh()
+      .then((openCount) => openAvailPopup(openCount || 0))
+      .catch((e) => {
+        wsError.textContent = e.message;
+        openAvailPopup(0);
+      })
+      .finally(scrollToHash);
+  </script>
+</body>
+</html>

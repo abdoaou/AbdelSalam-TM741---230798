@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Therapist Registration | MindBalance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <style>
+      body {
+        padding-top: 110px;
+      }
+
+      .register-wrap {
+        max-width: 720px;
+        margin: 0 auto 60px;
+        padding: 0 18px;
+      }
+
+      .register-card {
+        background: rgba(255, 255, 255, 0.94);
+        border-radius: 18px;
+        padding: 32px 28px;
+        box-shadow: 0 18px 45px rgba(90, 70, 53, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .register-card h1 {
+        margin: 0 0 8px;
+        font-family: "Noto Serif JP", serif;
+        color: #5a4635;
+        font-size: clamp(1.6rem, 3vw, 2.1rem);
+      }
+
+      .register-card .lead {
+        margin: 0 0 24px;
+        color: #4c4c4c;
+        line-height: 1.6;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-weight: 600;
+        color: #3a3a3a;
+        font-size: 0.92rem;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(90, 70, 53, 0.15);
+        font-family: "Open Sans", sans-serif;
+        font-size: 0.95rem;
+      }
+
+      textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #c49a6c;
+        box-shadow: 0 0 0 3px rgba(196, 154, 108, 0.2);
+      }
+
+      .hint {
+        font-size: 0.82rem;
+        color: #666;
+      }
+
+      .error {
+        color: #b42318;
+        min-height: 22px;
+        margin: 8px 0 12px;
+        font-size: 0.92rem;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-top: 8px;
+      }
+
+      .notice {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: rgba(196, 154, 108, 0.12);
+        color: #5a4635;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 700px) {
+        body { padding-top: 96px; }
+        .register-wrap { padding: 0 12px; }
+        .register-card { padding: 24px 16px; }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+
+    <div class="register-wrap">
+      <div class="register-card">
+        <h1>Therapist Registration</h1>
+        <p class="lead">
+          Create your therapist profile, upload a photo and your psychology
+          degree document. Your account will stay in a waiting room until an
+          admin verifies and accepts your application.
+        </p>
+
+        <form id="therapistForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fullName">Full Name *</label>
+              <input id="fullName" name="fullName" required />
+            </div>
+            <div class="form-group">
+              <label for="email">Email *</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div class="form-group">
+              <label for="password">Password *</label>
+              <input id="password" name="password" type="password" minlength="6" required />
+            </div>
+            <div class="form-group">
+              <label for="phoneNumber">Phone Number *</label>
+              <input id="phoneNumber" name="phoneNumber" required placeholder="+961..." />
+            </div>
+            <div class="form-group">
+              <label for="specialization">Specialization *</label>
+              <input
+                id="specialization"
+                name="specialization"
+                required
+                placeholder="e.g. Clinical Psychology"
+              />
+            </div>
+            <div class="form-group">
+              <label for="yearsOfExperience">Years of Experience *</label>
+              <input
+                id="yearsOfExperience"
+                name="yearsOfExperience"
+                type="number"
+                min="0"
+                max="60"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="languages">Languages *</label>
+              <input id="languages" name="languages" required placeholder="English, Arabic" />
+            </div>
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender">
+                <option value="">Prefer not to say</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Non-binary</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sessionPrice">Session price (USD) *</label>
+              <input id="sessionPrice" name="sessionPrice" type="number" min="0" step="1" value="50" required />
+            </div>
+            <div class="form-group">
+              <label for="slidingScaleMin">Sliding-scale minimum (optional)</label>
+              <input id="slidingScaleMin" name="slidingScaleMin" type="number" min="0" step="1" />
+            </div>
+            <div class="form-group full">
+              <label for="licenseNumber">License Number *</label>
+              <input id="licenseNumber" name="licenseNumber" required />
+            </div>
+            <div class="form-group full">
+              <label for="licenseDocument">License / credential upload *</label>
+              <input id="licenseDocument" name="licenseDocument" type="file" accept=".pdf,.jpg,.jpeg,.png" required />
+              <span class="hint">Upload your professional license. Admin reviews this with your degree.</span>
+            </div>
+            <div class="form-group full">
+              <label for="hasClinic">Do you have a clinic? *</label>
+              <select id="hasClinic" name="hasClinic" required>
+                <option value="false">No — I do not have a clinic</option>
+                <option value="true">Yes — I have a clinic</option>
+              </select>
+            </div>
+            <div class="form-group" id="clinicNameGroup" style="display: none">
+              <label for="clinicName">Clinic Name *</label>
+              <input id="clinicName" name="clinicName" placeholder="Clinic / center name" />
+            </div>
+            <div class="form-group" id="clinicAddressGroup" style="display: none">
+              <label for="clinicAddress">Clinic Address *</label>
+              <input id="clinicAddress" name="clinicAddress" placeholder="City, street, building..." />
+            </div>
+            <div class="form-group full">
+              <label for="bio">About You / Professional Bio *</label>
+              <textarea
+                id="bio"
+                name="bio"
+                required
+                minlength="20"
+                placeholder="Describe your background, approach, and who you help..."
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="profilePhoto">Profile Photo</label>
+              <input id="profilePhoto" name="profilePhoto" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" />
+              <span class="hint">JPG/PNG/WEBP, max 8MB</span>
+            </div>
+            <div class="form-group">
+              <label for="degreeDocument">Psychology Degree Document *</label>
+              <input
+                id="degreeDocument"
+                name="degreeDocument"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                required
+              />
+              <span class="hint">PDF or image of your degree diploma, max 8MB</span>
+            </div>
+          </div>
+
+          <div class="notice">
+            After submitting, you will enter a waiting room until your degree
+            and profile are reviewed. You cannot offer therapy sessions until
+            approval.
+          </div>
+
+          <div class="error" id="formError"></div>
+
+          <div class="actions">
+            <button type="submit" class="mb-btn" id="submitBtn">Submit Application</button>
+            <a class="mb-btn mb-btn-secondary" href="Home.html">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="footer-root" class="mb-footer-host"></div>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script>
+      const API_BASE = "http://localhost:5000/api";
+
+      const hasClinicSelect = document.getElementById("hasClinic");
+      const clinicNameGroup = document.getElementById("clinicNameGroup");
+      const clinicAddressGroup = document.getElementById("clinicAddressGroup");
+
+      function syncClinicFields() {
+        const hasClinic = hasClinicSelect.value === "true";
+        clinicNameGroup.style.display = hasClinic ? "flex" : "none";
+        clinicAddressGroup.style.display = hasClinic ? "flex" : "none";
+        document.getElementById("clinicName").required = hasClinic;
+        document.getElementById("clinicAddress").required = hasClinic;
+        if (!hasClinic) {
+          document.getElementById("clinicName").value = "";
+          document.getElementById("clinicAddress").value = "";
+        }
+      }
+
+      hasClinicSelect.addEventListener("change", syncClinicFields);
+      syncClinicFields();
+
+      document.getElementById("therapistForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const form = e.target;
+        const errorEl = document.getElementById("formError");
+        const btn = document.getElementById("submitBtn");
+        errorEl.textContent = "";
+
+        const degree = form.degreeDocument.files[0];
+        const licenseFile = form.licenseDocument.files[0];
+        if (!degree) {
+          errorEl.textContent = "Please upload your psychology degree document.";
+          return;
+        }
+        if (!licenseFile) {
+          errorEl.textContent = "Please upload your license or credential document.";
+          return;
+        }
+
+        const hasClinic = form.hasClinic.value === "true";
+        if (hasClinic && (!form.clinicName.value.trim() || !form.clinicAddress.value.trim())) {
+          errorEl.textContent = "Please enter clinic name and address.";
+          return;
+        }
+
+        const data = new FormData();
+        data.append("fullName", form.fullName.value.trim());
+        data.append("email", form.email.value.trim());
+        data.append("password", form.password.value);
+        data.append("phoneNumber", form.phoneNumber.value.trim());
+        data.append("specialization", form.specialization.value.trim());
+        data.append("bio", form.bio.value.trim());
+        data.append("yearsOfExperience", form.yearsOfExperience.value);
+        data.append("languages", form.languages.value.trim());
+        data.append("gender", form.gender.value);
+        data.append("sessionPrice", form.sessionPrice.value);
+        if (form.slidingScaleMin.value) data.append("slidingScaleMin", form.slidingScaleMin.value);
+        data.append("hasClinic", hasClinic ? "true" : "false");
+        if (hasClinic) {
+          data.append("clinicName", form.clinicName.value.trim());
+          data.append("clinicAddress", form.clinicAddress.value.trim());
+        }
+        data.append("licenseNumber", form.licenseNumber.value.trim());
+        data.append("licenseDocument", licenseFile);
+        if (form.profilePhoto.files[0]) {
+          data.append("profilePhoto", form.profilePhoto.files[0]);
+        }
+        data.append("degreeDocument", degree);
+
+        btn.disabled = true;
+        btn.textContent = "Submitting...";
+
+        try {
+          const response = await fetch(`${API_BASE}/auth/register-therapist`, {
+            method: "POST",
+            body: data
+          });
+
+          const result = await response.json();
+          if (!response.ok || !result.success) {
+            throw new Error(result.error || result.message || "Registration failed");
+          }
+
+          const authData = result.data;
+          const token = authData.token || authData.Token;
+          const user = authData.user || authData.User;
+
+          localStorage.setItem("authToken", token);
+          localStorage.setItem(
+            "userData",
+            JSON.stringify({
+              userId: user.userID || user.userId || user.UserID,
+              fullName: user.fullName || user.FullName,
+              email: user.email || user.Email,
+              userType: user.userType || user.UserType,
+              profilePhoto: user.profilePhoto || user.ProfilePhoto,
+              approvalStatus: user.approvalStatus || user.ApprovalStatus || "Pending"
+            })
+          );
+
+          window.location.href = "waiting-room.html";
+        } catch (err) {
+          errorEl.textContent = err.message || "Registration failed. Please try again.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Submit Application";
+        }
+      });
+    </script>
+  </body>
+</html>

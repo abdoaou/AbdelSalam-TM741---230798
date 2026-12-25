@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Session | MindBalance</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="care.css" />
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+    <div class="care-page">
+      <div class="care-hero"><h1 id="sessionTitle">Session</h1><p id="sessionMeta"></p></div>
+      <div id="sessionBody"></div>
+    </div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/care.js"></script>
+    <script>
+      if (!requireRole(["Patient", "Therapist"])) { /* redirected */ }
+      const id = new URLSearchParams(location.search).get("id");
+      careFetch("/appointments").then((result) => {
+        const appt = (result.data || []).find((a) => String(a.appointmentID) === String(id));
+        if (!appt) { sessionBody.textContent = "Appointment not found."; return; }
+        sessionTitle.textContent = appt.sessionType + " session";
+        sessionMeta.textContent = new Date(appt.startsAt).toLocaleString();
+        if (appt.sessionType === "chat") {
+          sessionBody.innerHTML = `<a class="mb-btn" href="chat.html?therapist=${appt.therapistID}&client=${appt.clientID}">Open private chat</a>`;
+          return;
+        }
+        const mute = appt.sessionType === "voice" ? "#config.startWithVideoMuted=true" : "";
+        sessionBody.innerHTML = `<iframe class="session-frame" allow="camera; microphone; fullscreen" src="https://meet.jit.si/${appt.meetingRoom}${mute}"></iframe>`;
+      }).catch((e) => sessionBody.textContent = e.message);
+    </script>
+  </body>
+</html>

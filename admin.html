@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Portal | MindBalance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <style>
+      body {
+        padding-top: 110px;
+      }
+      .admin {
+        max-width: 1180px;
+        margin: 0 auto 70px;
+        padding: 0 18px;
+      }
+      .admin-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        align-items: end;
+        margin-bottom: 18px;
+      }
+      .admin-top h1 {
+        margin: 0;
+        font-family: "Noto Serif JP", serif;
+        color: #5a4635;
+      }
+      .admin-top p {
+        margin: 6px 0 0;
+        color: #4c4c4c;
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+        border-bottom: 2px solid rgba(90, 70, 53, 0.12);
+      }
+      .tab-btn {
+        border: none;
+        background: transparent;
+        padding: 12px 18px;
+        cursor: pointer;
+        font-family: "Open Sans", sans-serif;
+        font-weight: 600;
+        color: #666;
+        border-bottom: 3px solid transparent;
+      }
+      .tab-btn.active {
+        color: #5a4635;
+        border-bottom-color: #c49a6c;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .stat {
+        position: relative;
+        background: #fffdfa;
+        border-radius: 18px;
+        padding: 18px 18px 16px;
+        min-height: 104px;
+        box-shadow: 0 10px 24px rgba(90, 70, 53, 0.08);
+        border: 1px solid #e6d8c7;
+        overflow: hidden;
+      }
+      .stat::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: #c49a6c;
+      }
+      .stat.pending::before { background: #c49a6c; }
+      .stat.approved::before { background: #6f9a78; }
+      .stat.rejected::before { background: #c46b76; }
+      .stat.banned::before { background: #5a4635; }
+      .stat.deleted::before { background: #b7aa9d; }
+      .stat.clinic::before { background: #8fa38c; }
+      .stat.patients::before { background: #a67c52; }
+      .stat .n {
+        font-size: 2rem;
+        line-height: 1;
+        font-weight: 700;
+        color: #5a4635;
+        font-family: "Noto Serif JP", serif;
+      }
+      .stat .l {
+        font-size: 0.86rem;
+        color: #6b6258;
+        margin-top: 10px;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+        align-items: center;
+      }
+      .toolbar select,
+      .toolbar input,
+      .form-card input,
+      .form-card select,
+      .form-card textarea {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(90, 70, 53, 0.15);
+        font-family: "Open Sans", sans-serif;
+        background: #fff;
+        width: 100%;
+      }
+      .toolbar input {
+        min-width: 220px;
+        width: auto;
+        border-radius: 999px;
+      }
+      .toolbar select {
+        width: auto;
+        border-radius: 999px;
+      }
+      .list {
+        display: grid;
+        gap: 14px;
+      }
+      .card,
+      .form-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 10px 28px rgba(90, 70, 53, 0.1);
+        border: 1px solid rgba(90, 70, 53, 0.06);
+      }
+      .card {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        gap: 16px;
+      }
+      .card.simple {
+        grid-template-columns: 1fr;
+      }
+      .card img.avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #f2e9de;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-right: 6px;
+        margin-bottom: 6px;
+      }
+      .badge.pending {
+        background: rgba(196, 154, 108, 0.2);
+        color: #5a4635;
+      }
+      .badge.approved {
+        background: #eaf7ee;
+        color: #1f6b3a;
+      }
+      .badge.rejected {
+        background: #fdecee;
+        color: #8a1f2b;
+      }
+      .badge.banned,
+      .badge.inactive {
+        background: #3a3a3a;
+        color: #fff;
+      }
+      .badge.deleted {
+        background: #ddd;
+        color: #555;
+      }
+      .badge.clinic,
+      .badge.active {
+        background: #f2e9de;
+        color: #5a4635;
+      }
+      .card h3,
+      .form-card h2 {
+        margin: 0 0 8px;
+        color: #5a4635;
+        font-family: "Noto Serif JP", serif;
+      }
+      .card p {
+        margin: 0 0 6px;
+        color: #555;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        margin: 8px 0 12px;
+        font-size: 0.86rem;
+        color: #666;
+      }
+      .uploads,
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .uploads a,
+      .uploads button.linkish {
+        color: #5a4635;
+        font-weight: 600;
+        text-decoration: underline;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        font: inherit;
+      }
+      .btn-sm {
+        padding: 8px 14px;
+        font-size: 0.85rem;
+      }
+      .btn-danger {
+        background: linear-gradient(135deg, #8a1f2b, #dc3545);
+        color: #fff;
+      }
+      .btn-dark {
+        background: #3a3a3a;
+        color: #fff;
+      }
+      .empty,
+      .gate {
+        text-align: center;
+        padding: 40px 20px;
+        background: #fff;
+        border-radius: 16px;
+        color: #4c4c4c;
+        box-shadow: 0 10px 28px rgba(90, 70, 53, 0.08);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .form-grid .full {
+        grid-column: 1 / -1;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.85rem;
+        margin-bottom: 4px;
+        color: #3a3a3a;
+      }
+      .phase-row {
+        display: grid;
+        grid-template-columns: 1.4fr 0.8fr 0.6fr auto;
+        gap: 8px;
+        margin-bottom: 8px;
+        align-items: end;
+      }
+      .preview-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        background: rgba(58, 58, 58, 0.55);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .preview-modal.show {
+        display: flex;
+      }
+      .preview-box {
+        background: #fff;
+        border-radius: 16px;
+        max-width: 900px;
+        width: 100%;
+        max-height: 90vh;
+        overflow: auto;
+        padding: 18px;
+      }
+      .preview-box img,
+      .preview-box iframe {
+        width: 100%;
+        min-height: 420px;
+        border: none;
+        border-radius: 10px;
+      }
+      @media (max-width: 700px) {
+        body {
+          padding-top: 96px;
+        }
+        .admin {
+          padding: 0 12px;
+        }
+        .admin-top h1 {
+          font-size: 1.6rem;
+        }
+        .tab-btn {
+          padding: 10px 12px;
+          font-size: 0.88rem;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+        .stat {
+          min-height: 88px;
+          padding: 14px 14px 12px;
+        }
+        .stat .n {
+          font-size: 1.6rem;
+        }
+        .toolbar input,
+        .toolbar select {
+          width: 100%;
+          min-width: 0;
+        }
+        .card {
+          grid-template-columns: 1fr;
+        }
+        .form-grid,
+        .phase-row {
+          grid-template-columns: 1fr;
+        }
+        .preview-box img,
+        .preview-box iframe {
+          min-height: 240px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+
+    <div class="admin">
+      <div class="admin-top">
+        <div>
+          <h1>Admin Portal</h1>
+          <p>Approve therapists, review chat reports, and manage yoga and breathing content.</p>
+        </div>
+        <div class="actions">
+          <button class="mb-btn btn-sm" id="refreshBtn" type="button">Refresh</button>
+          <a class="mb-btn mb-btn-secondary btn-sm" href="Home.html">Home</a>
+        </div>
+      </div>
+
+      <div id="gate" class="gate" style="display: none"></div>
+
+      <div id="dashboard" style="display: none">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="therapists" type="button">Therapists</button>
+          <button class="tab-btn" data-tab="breathing" type="button">Breathing Techniques</button>
+          <button class="tab-btn" data-tab="yoga" type="button">Yoga Sessions</button>
+          <button class="tab-btn" data-tab="reports" type="button">Chat Reports</button>
+        </div>
+
+        <!-- Therapists -->
+        <section class="panel active" id="panel-therapists">
+          <div class="stats" id="stats"></div>
+          <div class="toolbar">
+            <select id="statusFilter">
+              <option value="">All therapists</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="banned">Banned</option>
+              <option value="deleted">Deleted</option>
+              <option value="clinic">Has clinic</option>
+            </select>
+            <input id="searchInput" type="search" placeholder="Search therapists..." />
+          </div>
+          <div class="list" id="therapistList"></div>
+        </section>
+
+        <!-- Breathing -->
+        <section class="panel" id="panel-breathing">
+          <div class="form-card" style="margin-bottom: 16px">
+            <h2 id="breathingFormTitle">Add Breathing Technique</h2>
+            <form id="breathingForm">
+              <input type="hidden" id="breathingId" />
+              <div class="form-grid">
+                <div>
+                  <label>Name *</label>
+                  <input id="bName" required />
+                </div>
+                <div>
+                  <label>Level</label>
+                  <select id="bLevel">
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Default Session (minutes) *</label>
+                  <input id="bDuration" type="number" min="1" max="180" value="5" required />
+                </div>
+                <div>
+                  <label>Active</label>
+                  <select id="bActive">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+                <div class="full">
+                  <label>Purpose</label>
+                  <input id="bPurpose" />
+                </div>
+                <div class="full">
+                  <label>Description</label>
+                  <textarea id="bDescription" rows="3"></textarea>
+                </div>
+              </div>
+              <label>Phases *</label>
+              <div id="phasesBox"></div>
+              <div class="actions" style="margin-top: 10px">
+                <button class="mb-btn mb-btn-secondary btn-sm" type="button" id="addPhaseBtn">
+                  + Add Phase
+                </button>
+                <button class="mb-btn btn-sm" type="submit">Save Technique</button>
+                <button class="mb-btn mb-btn-secondary btn-sm" type="button" id="resetBreathingBtn">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="list" id="breathingList"></div>
+        </section>
+
+        <!-- Yoga -->
+        <section class="panel" id="panel-yoga">
+          <div class="form-card" style="margin-bottom: 16px">
+            <h2 id="yogaFormTitle">Add Yoga Session</h2>
+            <form id="yogaForm">
+              <input type="hidden" id="yogaId" />
+              <div class="form-grid">
+                <div>
+                  <label>Name *</label>
+                  <input id="yName" required />
+                </div>
+                <div>
+                  <label>Category *</label>
+                  <select id="yCategory">
+                    <option>Yoga</option>
+                    <option>Breathing</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Difficulty *</label>
+                  <select id="yDifficulty">
+                    <option>Beginner</option>
+                    <option>Intermediate</option>
+                    <option>Advanced</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Duration (minutes)</label>
+                  <input id="yDuration" type="number" min="1" max="300" />
+                </div>
+                <div>
+                  <label>Video URL</label>
+                  <input id="yVideo" placeholder="https://..." />
+                </div>
+                <div>
+                  <label>Image URL / path</label>
+                  <input id="yImage" placeholder="Images/Yoga.jpg" />
+                </div>
+                <div>
+                  <label>Active</label>
+                  <select id="yActive">
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                  </select>
+                </div>
+                <div class="full">
+                  <label>Description</label>
+                  <textarea id="yDescription" rows="3"></textarea>
+                </div>
+              </div>
+              <div class="actions">
+                <button class="mb-btn btn-sm" type="submit">Save Session</button>
+                <button class="mb-btn mb-btn-secondary btn-sm" type="button" id="resetYogaBtn">
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="list" id="yogaList"></div>
+        </section>
+
+        <section class="panel" id="panel-reports">
+          <div class="list" id="reportList"><p>Loading reports...</p></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="preview-modal" id="previewModal">
+      <div class="preview-box">
+        <div style="display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px">
+          <strong id="previewTitle">Document</strong>
+          <button class="mb-btn mb-btn-secondary btn-sm" type="button" onclick="closePreview()">
+            Close
+          </button>
+        </div>
+        <div id="previewBody"></div>
+      </div>
+    </div>
+
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script>
+      const API_BASE = "http://localhost:5000/api";
+      let therapistsCache = [];
+      let breathingCache = [];
+      let yogaCache = [];
+      let currentTab = "therapists";
+
+      function getAuth() {
+        const token = localStorage.getItem("authToken");
+        const raw = localStorage.getItem("userData");
+        if (!token || !raw) return null;
+        try {
+          return { token, user: JSON.parse(raw) };
+        } catch {
+          return null;
+        }
+      }
+
+      async function api(path, options = {}) {
+        const auth = getAuth();
+        const headers = { ...(options.headers || {}) };
+        if (auth?.token) headers.Authorization = `Bearer ${auth.token}`;
+        if (options.body && !headers["Content-Type"]) {
+          headers["Content-Type"] = "application/json";
+        }
+        const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const err = new Error(data.error || data.message || `Request failed (${response.status})`);
+          err.status = response.status;
+          throw err;
+        }
+        return data;
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tab);
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `panel-${tab}`);
+        });
+      }
+
+      /* ================= Therapists ================= */
+      function statusBadges(t) {
+        const approval = (t.approvalStatus || "Pending").toLowerCase();
+        let html = `<span class="badge ${approval}">${approval}</span>`;
+        if (t.isBanned) html += `<span class="badge banned">Banned</span>`;
+        if (!t.isActive) html += `<span class="badge deleted">Deleted</span>`;
+        if (t.hasClinic) html += `<span class="badge clinic">Clinic</span>`;
+        return html;
+      }
+
+      function renderStats(s) {
+        const items = [
+          ["Total therapists", s.totalTherapists, "total"],
+          ["Pending", s.pendingTherapists, "pending"],
+          ["Approved", s.approvedTherapists, "approved"],
+          ["Rejected", s.rejectedTherapists, "rejected"],
+          ["Banned", s.bannedTherapists, "banned"],
+          ["Deleted", s.deletedTherapists, "deleted"],
+          ["With clinic", s.withClinic, "clinic"],
+          ["Patients", s.totalPatients, "patients"]
+        ];
+        document.getElementById("stats").innerHTML = items
+          .map(
+            ([label, n, kind]) =>
+              `<div class="stat ${kind}"><div class="n">${n ?? 0}</div><div class="l">${label}</div></div>`
+          )
+          .join("");
+      }
+
+      function renderTherapists() {
+        const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+        const items = therapistsCache.filter((t) => {
+          if (!q) return true;
+          return [t.fullName, t.email, t.specialization, t.phoneNumber, t.clinicName, t.clinicAddress]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase()
+            .includes(q);
+        });
+        const list = document.getElementById("therapistList");
+        if (!items.length) {
+          list.innerHTML = `<div class="empty">No therapist accounts match this filter.</div>`;
+          return;
+        }
+        list.innerHTML = items
+          .map((t) => {
+            const id = t.userID;
+            const photo =
+              t.profilePhoto ||
+              "Images/MindBalance_Logo_with_Mandala-removebg-preview.png";
+            const degree = t.degreeDocument;
+            return `
+            <article class="card">
+              <img class="avatar" src="${photo}" alt="${t.fullName || "Therapist"}" />
+              <div>
+                <div>${statusBadges(t)}</div>
+                <h3>${t.fullName || "—"}</h3>
+                <p><strong>${t.specialization || "No specialization"}</strong></p>
+                <p>${t.bio || ""}</p>
+                <div class="meta">
+                  <span>${t.email || ""}</span>
+                  <span>${t.phoneNumber || ""}</span>
+                  <span>${t.yearsOfExperience ?? 0} years exp.</span>
+                  <span>${
+                    t.hasClinic
+                      ? `Clinic: ${t.clinicName || "Yes"} — ${t.clinicAddress || ""}`
+                      : "No clinic"
+                  }</span>
+                </div>
+                <div class="uploads">
+                  ${
+                    t.profilePhoto
+                      ? `<button class="linkish" type="button" onclick="previewFile('${t.profilePhoto}', 'Profile photo')">View photo</button>`
+                      : "<span>No photo</span>"
+                  }
+                  ${
+                    degree
+                      ? `<button class="linkish" type="button" onclick="previewFile('${degree}', 'Degree document')">View degree</button>
+                         <a href="${degree}" target="_blank" rel="noopener">Open degree</a>`
+                      : "<span>No degree uploaded</span>"
+                  }
+                </div>
+                ${t.banReason ? `<p><strong>Ban reason:</strong> ${t.banReason}</p>` : ""}
+                ${t.rejectionReason ? `<p><strong>Rejection:</strong> ${t.rejectionReason}</p>` : ""}
+                <div class="actions">
+                  ${
+                    t.approvalStatus !== "Approved" || t.isBanned || !t.isActive
+                      ? `<button class="mb-btn btn-sm" type="button" onclick="doTherapistAction(${id}, 'approve')">Accept</button>`
+                      : ""
+                  }
+                  ${
+                    t.approvalStatus !== "Rejected"
+                      ? `<button class="mb-btn mb-btn-secondary btn-sm" type="button" onclick="doTherapistAction(${id}, 'reject')">Reject</button>`
+                      : ""
+                  }
+                  ${
+                    !t.isBanned
+                      ? `<button class="mb-btn btn-sm btn-dark" type="button" onclick="doTherapistAction(${id}, 'ban')">Ban</button>`
+                      : `<button class="mb-btn mb-btn-secondary btn-sm" type="button" onclick="doTherapistAction(${id}, 'unban')">Unban</button>`
+                  }
+                  ${
+                    t.isActive
+                      ? `<button class="mb-btn btn-sm btn-danger" type="button" onclick="doTherapistAction(${id}, 'delete')">Delete</button>`
+                      : `<button class="mb-btn mb-btn-secondary btn-sm" type="button" onclick="doTherapistAction(${id}, 'restore')">Restore</button>`
+                  }
+                </div>
+              </div>
+            </article>`;
+          })
+          .join("");
+      }
+
+      window.doTherapistAction = async function (id, action) {
+        try {
+          if (action === "delete" && !confirm("Delete this therapist account?")) return;
+          let reason = "";
+          if (action === "ban" || action === "reject") {
+            reason =
+              prompt(action === "ban" ? "Ban reason (optional):" : "Reject reason (optional):") ||
+              "";
+          }
+          if (action === "delete") {
+            await api(`/therapists/${id}`, { method: "DELETE" });
+          } else if (action === "approve" || action === "unban" || action === "restore") {
+            await api(`/therapists/${id}/${action}`, { method: "POST", body: "{}" });
+          } else {
+            await api(`/therapists/${id}/${action}`, {
+              method: "POST",
+              body: JSON.stringify({ reason })
+            });
+          }
+          await loadTherapists();
+        } catch (err) {
+          alert(err.message || "Action failed");
+        }
+      };
+
+      async function loadTherapists() {
+        const status = document.getElementById("statusFilter").value;
+        const query = status ? `?status=${encodeURIComponent(status)}` : "";
+        const [statsRes, listRes] = await Promise.all([
+          api("/therapists/admin/stats"),
+          api(`/therapists${query}`)
+        ]);
+        renderStats(statsRes.data || {});
+        therapistsCache = listRes.data || [];
+        renderTherapists();
+      }
+
+      /* ================= Breathing ================= */
+      function addPhaseRow(phase = {}) {
+        const box = document.getElementById("phasesBox");
+        const row = document.createElement("div");
+        row.className = "phase-row";
+        row.innerHTML = `
+          <div>
+            <label>Phase name</label>
+            <input class="p-name" value="${phase.phaseName || ""}" placeholder="Inhale" required />
+          </div>
+          <div>
+            <label>Seconds</label>
+            <input class="p-duration" type="number" min="0.5" step="0.5" value="${
+              phase.duration ?? 4
+            }" required />
+          </div>
+          <div>
+            <label>Order</label>
+            <input class="p-order" type="number" min="1" value="${phase.phaseOrder ?? box.children.length + 1}" required />
+          </div>
+          <button class="mb-btn mb-btn-secondary btn-sm" type="button">Remove</button>
+        `;
+        row.querySelector("button").addEventListener("click", () => row.remove());
+        box.appendChild(row);
+      }
+
+      function resetBreathingForm() {
+        document.getElementById("breathingFormTitle").textContent = "Add Breathing Technique";
+        document.getElementById("breathingId").value = "";
+        document.getElementById("bName").value = "";
+        document.getElementById("bPurpose").value = "";
+        document.getElementById("bDescription").value = "";
+        document.getElementById("bDuration").value = "5";
+        document.getElementById("bLevel").value = "Beginner";
+        document.getElementById("bActive").value = "true";
+        document.getElementById("phasesBox").innerHTML = "";
+        addPhaseRow({ phaseName: "Inhale", duration: 4, phaseOrder: 1 });
+        addPhaseRow({ phaseName: "Exhale", duration: 4, phaseOrder: 2 });
+      }
+
+      function renderBreathing() {
+        const list = document.getElementById("breathingList");
+        if (!breathingCache.length) {
+          list.innerHTML = `<div class="empty">No breathing techniques yet.</div>`;
+          return;
+        }
+        list.innerHTML = breathingCache
+          .map((t) => {
+            const phases = (t.phases || [])
+              .map((p) => `${p.phaseName} (${p.duration}s)`)
+              .join(" → ");
+            return `
+            <article class="card simple">
+              <div>
+                <span class="badge ${t.isActive ? "active" : "inactive"}">${
+                  t.isActive ? "Active" : "Inactive"
+                }</span>
+                <h3>${t.name}</h3>
+                <p><strong>${t.level || "Beginner"}</strong> · ${t.defaultSessionDuration} min · cycle ${
+                  t.cycleDuration ?? "—"
+                }s</p>
+                <p>${t.purpose || ""}</p>
+                <p>${t.description || ""}</p>
+                <p><strong>Phases:</strong> ${phases || "—"}</p>
+                <div class="actions">
+                  <button class="mb-btn btn-sm" type="button" onclick="editBreathing(${t.techniqueId})">Edit</button>
+                  ${
+                    t.isActive
+                      ? `<button class="mb-btn btn-sm btn-danger" type="button" onclick="deleteBreathing(${t.techniqueId})">Deactivate</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </article>`;
+          })
+          .join("");
+      }
+
+      window.editBreathing = function (id) {
+        const t = breathingCache.find((x) => x.techniqueId === id);
+        if (!t) return;
+        switchTab("breathing");
+        document.getElementById("breathingFormTitle").textContent = "Edit Breathing Technique";
+        document.getElementById("breathingId").value = t.techniqueId;
+        document.getElementById("bName").value = t.name || "";
+        document.getElementById("bPurpose").value = t.purpose || "";
+        document.getElementById("bDescription").value = t.description || "";
+        document.getElementById("bDuration").value = t.defaultSessionDuration || 5;
+        document.getElementById("bLevel").value = t.level || "Beginner";
+        document.getElementById("bActive").value = t.isActive ? "true" : "false";
+        document.getElementById("phasesBox").innerHTML = "";
+        (t.phases || []).forEach((p) => addPhaseRow(p));
+        if (!(t.phases || []).length) addPhaseRow();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window.deleteBreathing = async function (id) {
+        if (!confirm("Deactivate this breathing technique?")) return;
+        try {
+          await api(`/breathing/admin/techniques/${id}`, { method: "DELETE" });
+          await loadBreathing();
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      async function loadBreathing() {
+        const res = await api("/breathing/admin/techniques");
+        breathingCache = res.data || [];
+        renderBreathing();
+      }
+
+      /* ================= Yoga ================= */
+      function resetYogaForm() {
+        document.getElementById("yogaFormTitle").textContent = "Add Yoga Session";
+        document.getElementById("yogaId").value = "";
+        document.getElementById("yName").value = "";
+        document.getElementById("yDescription").value = "";
+        document.getElementById("yCategory").value = "Yoga";
+        document.getElementById("yDifficulty").value = "Beginner";
+        document.getElementById("yDuration").value = "";
+        document.getElementById("yVideo").value = "";
+        document.getElementById("yImage").value = "";
+        document.getElementById("yActive").value = "true";
+      }
+
+      function renderYoga() {
+        const list = document.getElementById("yogaList");
+        if (!yogaCache.length) {
+          list.innerHTML = `<div class="empty">No yoga sessions yet. Create one above.</div>`;
+          return;
+        }
+        list.innerHTML = yogaCache
+          .map((y) => {
+            return `
+            <article class="card">
+              <img class="avatar" src="${
+                y.imageUrl || "Images/Yoga-Squared.jpg"
+              }" alt="${y.name}" />
+              <div>
+                <span class="badge ${y.isActive ? "active" : "inactive"}">${
+                  y.isActive ? "Active" : "Inactive"
+                }</span>
+                <span class="badge clinic">${y.category}</span>
+                <h3>${y.name}</h3>
+                <p><strong>${y.difficulty}</strong>${
+                  y.duration ? ` · ${y.duration} min` : ""
+                }</p>
+                <p>${y.description || ""}</p>
+                <div class="meta">
+                  ${
+                    y.videoUrl
+                      ? `<a href="${y.videoUrl}" target="_blank" rel="noopener">Video link</a>`
+                      : "<span>No video</span>"
+                  }
+                </div>
+                <div class="actions">
+                  <button class="mb-btn btn-sm" type="button" onclick="editYoga(${y.levelId})">Edit</button>
+                  ${
+                    y.isActive
+                      ? `<button class="mb-btn btn-sm btn-danger" type="button" onclick="deleteYoga(${y.levelId})">Deactivate</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </article>`;
+          })
+          .join("");
+      }
+
+      window.editYoga = function (id) {
+        const y = yogaCache.find((x) => x.levelId === id);
+        if (!y) return;
+        switchTab("yoga");
+        document.getElementById("yogaFormTitle").textContent = "Edit Yoga Session";
+        document.getElementById("yogaId").value = y.levelId;
+        document.getElementById("yName").value = y.name || "";
+        document.getElementById("yDescription").value = y.description || "";
+        document.getElementById("yCategory").value = y.category || "Yoga";
+        document.getElementById("yDifficulty").value = y.difficulty || "Beginner";
+        document.getElementById("yDuration").value = y.duration || "";
+        document.getElementById("yVideo").value = y.videoUrl || "";
+        document.getElementById("yImage").value = y.imageUrl || "";
+        document.getElementById("yActive").value = y.isActive ? "true" : "false";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      window.deleteYoga = async function (id) {
+        if (!confirm("Deactivate this yoga session?")) return;
+        try {
+          await api(`/yoga/admin/levels/${id}`, { method: "DELETE" });
+          await loadYoga();
+        } catch (err) {
+          alert(err.message);
+        }
+      };
+
+      async function loadYoga() {
+        const res = await api("/yoga/admin/levels");
+        yogaCache = res.data || [];
+        renderYoga();
+      }
+
+      /* ================= Shared ================= */
+      window.previewFile = function (url, title) {
+        const modal = document.getElementById("previewModal");
+        const body = document.getElementById("previewBody");
+        document.getElementById("previewTitle").textContent = title;
+        body.innerHTML = url.toLowerCase().includes(".pdf")
+          ? `<iframe src="${url}" title="${title}"></iframe>`
+          : `<img src="${url}" alt="${title}" />`;
+        modal.classList.add("show");
+      };
+
+      window.closePreview = function () {
+        document.getElementById("previewModal").classList.remove("show");
+        document.getElementById("previewBody").innerHTML = "";
+      };
+
+      async function refreshCurrent() {
+        if (currentTab === "therapists") await loadTherapists();
+        else if (currentTab === "breathing") await loadBreathing();
+        else if (currentTab === "reports") await loadReports();
+        else await loadYoga();
+      }
+
+      async function init() {
+        const auth = getAuth();
+        const gate = document.getElementById("gate");
+        const dash = document.getElementById("dashboard");
+
+        if (!auth) {
+          gate.style.display = "block";
+          gate.innerHTML =
+            "Please sign in with a <strong>Content Helper</strong> (admin) account.";
+          return;
+        }
+        if (auth.user.userType !== "Content Helper") {
+          window.location.href = typeof portalHome === "function" ? portalHome(auth.user) : "client.html";
+          return;
+        }
+
+        try {
+          dash.style.display = "block";
+          resetBreathingForm();
+          resetYogaForm();
+          await Promise.all([loadTherapists(), loadBreathing(), loadYoga(), loadReports()]);
+          if (location.hash === "#reports") switchTab("reports");
+        } catch (err) {
+          dash.style.display = "none";
+          gate.style.display = "block";
+          gate.innerHTML =
+            err.status === 403
+              ? "Access denied. Only Content Helper / admin accounts can open this dashboard."
+              : err.message || "Could not load admin data. Is the API running?";
+        }
+      }
+
+      async function loadReports() {
+        const result = await api("/chat/reports");
+        const rows = result.data || [];
+        document.getElementById("reportList").innerHTML = rows.length
+          ? rows.map((r) => `<div class="item"><strong>${r.contextType}</strong> · reporter ${r.reporterID} · reported ${r.reportedUserID || "n/a"}<p>${r.reason}</p><p>${new Date(r.createdAt).toLocaleString()}</p></div>`).join("")
+          : "<p>No chat reports yet.</p>";
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById("refreshBtn").addEventListener("click", () =>
+        refreshCurrent().catch((e) => alert(e.message))
+      );
+      document.getElementById("statusFilter").addEventListener("change", () =>
+        loadTherapists().catch((e) => alert(e.message))
+      );
+      document.getElementById("searchInput").addEventListener("input", renderTherapists);
+      document.getElementById("addPhaseBtn").addEventListener("click", () => addPhaseRow());
+      document.getElementById("resetBreathingBtn").addEventListener("click", resetBreathingForm);
+      document.getElementById("resetYogaBtn").addEventListener("click", resetYogaForm);
+      document.getElementById("previewModal").addEventListener("click", (e) => {
+        if (e.target.id === "previewModal") closePreview();
+      });
+
+      document.getElementById("breathingForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const phases = [...document.querySelectorAll("#phasesBox .phase-row")].map((row) => ({
+          phaseName: row.querySelector(".p-name").value.trim(),
+          duration: Number(row.querySelector(".p-duration").value),
+          phaseOrder: Number(row.querySelector(".p-order").value)
+        }));
+        if (!phases.length) {
+          alert("Add at least one phase");
+          return;
+        }
+        const payload = {
+          name: document.getElementById("bName").value.trim(),
+          purpose: document.getElementById("bPurpose").value.trim() || null,
+          description: document.getElementById("bDescription").value.trim() || null,
+          defaultSessionDuration: Number(document.getElementById("bDuration").value),
+          level: document.getElementById("bLevel").value,
+          isActive: document.getElementById("bActive").value === "true",
+          phases
+        };
+        const id = document.getElementById("breathingId").value;
+        try {
+          if (id) {
+            await api(`/breathing/admin/techniques/${id}`, {
+              method: "PUT",
+              body: JSON.stringify(payload)
+            });
+          } else {
+            await api("/breathing/admin/techniques", {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+          }
+          resetBreathingForm();
+          await loadBreathing();
+          alert("Breathing technique saved");
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      document.getElementById("yogaForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          name: document.getElementById("yName").value.trim(),
+          description: document.getElementById("yDescription").value.trim() || null,
+          category: document.getElementById("yCategory").value,
+          difficulty: document.getElementById("yDifficulty").value,
+          duration: document.getElementById("yDuration").value
+            ? Number(document.getElementById("yDuration").value)
+            : null,
+          videoUrl: document.getElementById("yVideo").value.trim() || null,
+          imageUrl: document.getElementById("yImage").value.trim() || null,
+          isActive: document.getElementById("yActive").value === "true"
+        };
+        const id = document.getElementById("yogaId").value;
+        try {
+          if (id) {
+            await api(`/yoga/admin/levels/${id}`, {
+              method: "PUT",
+              body: JSON.stringify(payload)
+            });
+          } else {
+            await api("/yoga/admin/levels", {
+              method: "POST",
+              body: JSON.stringify(payload)
+            });
+          }
+          resetYogaForm();
+          await loadYoga();
+          alert("Yoga session saved");
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+
+      init();
+    </script>
+  </body>
+</html>

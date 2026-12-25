@@ -1,0 +1,145 @@
+:root {
+  --color--OfWhite: #f8f8f8;
+  --font-regular-serif: "Noto Serif JP", serif;
+  --font-body: "Open Sans", sans-serif;
+  --color-chrochoale-grey: #3a3a3a;
+  --color-light-grey: #4c4c4c;
+  --color-golden-beige: #5a4635;
+  --color-golden-brown: #c49a6c;
+}
+
+.mb-footer-host {
+  display: block;
+  width: 100%;
+  margin-top: 40px;
+}
+
+.footerBigContainer {
+  background: linear-gradient(160deg, #c49a6c 0%, #5a4635 100%);
+  width: 100%;
+  margin-top: auto;
+}
+
+.FooterContainer {
+  color: var(--color--OfWhite);
+  padding: 40px 24px 18px;
+  text-align: center;
+  font-family: var(--font-body);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.FooterContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.FooterLogo h3 {
+  color: #ffffff;
+  font-family: var(--font-regular-serif);
+  font-size: 1.35rem;
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.FooterLogo p {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.88);
+  margin: 0;
+  line-height: 1.4;
+}
+
+.FooterLogo img {
+  max-width: 110px;
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto 8px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.FooterLogo img.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.FooterLinks {
+  display: flex;
+  gap: 14px 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 640px;
+}
+
+.FooterLinks a {
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 0.9rem;
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.FooterLinks a:hover {
+  color: #f2e9de;
+  opacity: 0.92;
+}
+
+.FooterSocials {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.FooterSocials a {
+  color: #ffffff;
+  display: inline-flex;
+  transition: color 0.25s ease, transform 0.2s ease;
+}
+
+.FooterSocials a:hover {
+  color: #f2e9de;
+  transform: translateY(-2px);
+}
+
+.FooterSocials .social-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.FooterBottom {
+  margin-top: 22px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.8);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  padding-top: 12px;
+}
+
+.FooterBottom p {
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .mb-footer-host {
+    margin-top: 28px;
+  }
+
+  .FooterContainer {
+    padding: 32px 16px 16px;
+  }
+
+  .FooterLogo img {
+    max-width: 96px;
+  }
+
+  .FooterLinks {
+    gap: 10px 14px;
+  }
+
+  .FooterLinks a {
+    font-size: 0.85rem;
+  }
+}

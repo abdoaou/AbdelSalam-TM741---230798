@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yoga & Breathing Techniques | MindBalance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <link rel="stylesheet" href="yoga.css" />
+    <style>
+      .add-level-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(90, 70, 53, 0.45);
+        z-index: 10000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .add-level-modal.show {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 16px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 18px 40px rgba(90, 70, 53, 0.25);
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        font-family: "Noto Serif JP", serif;
+        color: #5a4635;
+      }
+
+      .modal-content form {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .modal-content input,
+      .modal-content select,
+      .modal-content textarea {
+        padding: 12px;
+        border: 1px solid rgba(90, 70, 53, 0.15);
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: "Open Sans", sans-serif;
+      }
+
+      .modal-content button {
+        padding: 12px;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #5a4635, #c49a6c);
+        color: white;
+      }
+
+      .btn-secondary {
+        background: #f2e9de;
+        color: #5a4635;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+
+    <div class="mb-page">
+      <header class="yoga-header">
+        <h1>Yoga & Breathing Techniques</h1>
+        <p>Find balance, strength, and peace through mindful movement.</p>
+      </header>
+
+      <div class="levels-container">
+        <div class="filter-section">
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Yoga">Yoga</option>
+            <option value="Breathing">Breathing</option>
+          </select>
+
+          <select id="difficultyFilter">
+            <option value="">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+
+          <button onclick="applyFilters()">Apply Filters</button>
+        </div>
+
+        <div id="levelsGrid" class="levels-grid">
+          <!-- Levels will be loaded dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Level Modal (for Content Helpers) -->
+    <div id="addLevelModal" class="add-level-modal">
+      <div class="modal-content">
+        <h2>Add New Level</h2>
+        <form id="addLevelForm">
+          <input type="text" name="name" placeholder="Level Name" required />
+          <textarea name="description" placeholder="Description" rows="3"></textarea>
+          <select name="difficulty" required>
+            <option value="">Select Difficulty</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="Yoga">Yoga</option>
+            <option value="Breathing">Breathing</option>
+          </select>
+          <input type="url" name="videoUrl" placeholder="Video URL (YouTube embed)" />
+          <input type="number" name="duration" placeholder="Duration (minutes)" />
+          <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn-primary">Add Level</button>
+            <button type="button" class="btn-secondary" onclick="closeAddLevelModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Add Level Button (only for Content Helpers) -->
+    <button id="addLevelBtn" class="add-level-btn" style="display: none;" onclick="openAddLevelModal()">+</button>
+
+    <div id="footer-root" class="mb-footer-host"></div>
+
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script>
+      const API_BASE = "http://localhost:5000/api";
+      const fallbackLevels = [
+        {
+          name: "Beginner Flow",
+          description: "Gentle poses to build flexibility and calm.",
+          difficulty: "Beginner",
+          category: "Yoga",
+          duration: 15,
+          imageUrl: "Images/Yoga-Squared.jpg",
+          videoUrl: ""
+        },
+        {
+          name: "Strength Flow",
+          description: "Build stability and focus with steady movement.",
+          difficulty: "Intermediate",
+          category: "Yoga",
+          duration: 25,
+          imageUrl: "Images/i want a photo about strenghth flow.jpg",
+          videoUrl: ""
+        },
+        {
+          name: "Relaxation Breath",
+          description: "Soft breathing practice to release tension.",
+          difficulty: "Beginner",
+          category: "Breathing",
+          duration: 10,
+          imageUrl: "Images/i want a photo about relaxtion and breath.jpg",
+          videoUrl: ""
+        },
+        {
+          name: "Stretch & Flexibility",
+          description: "Lengthen the body and settle the mind.",
+          difficulty: "Intermediate",
+          category: "Yoga",
+          duration: 20,
+          imageUrl: "Images/i want a photo about stretch and flexibility.jpg",
+          videoUrl: ""
+        }
+      ];
+
+      let levelsCache = [...fallbackLevels];
+      let currentCategory = "";
+      let currentDifficulty = "";
+
+      function displayLevels(levels) {
+        const grid = document.getElementById("levelsGrid");
+        const filtered = levels.filter((level) => {
+          const categoryOk = !currentCategory || level.category === currentCategory;
+          const difficultyOk = !currentDifficulty || level.difficulty === currentDifficulty;
+          return categoryOk && difficultyOk;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = "<p>No levels found. Try adjusting your filters.</p>";
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map(
+            (level) => `
+          <div class="level-card" onclick="playLevel('${level.videoUrl || ""}', '${String(level.name || "").replace(/'/g, "\\'")}')">
+            <img src="${level.imageUrl || "Images/Yoga.jpg"}" alt="${level.name}" />
+            <div class="level-card-content">
+              <span class="difficulty ${level.difficulty}">${level.difficulty}</span>
+              <h3>${level.name}</h3>
+              <p>${level.description || ""}</p>
+              ${level.duration ? `<div class="duration">Duration: ${level.duration} minutes</div>` : ""}
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      window.playLevel = function (videoUrl, levelName) {
+        if (videoUrl) {
+          window.open(videoUrl, "_blank");
+        } else {
+          alert(levelName + " video will be available soon.");
+        }
+      };
+
+      window.applyFilters = function () {
+        currentCategory = document.getElementById("categoryFilter").value;
+        currentDifficulty = document.getElementById("difficultyFilter").value;
+        displayLevels(levelsCache);
+      };
+
+      async function loadLevelsFromApi() {
+        try {
+          const response = await fetch(`${API_BASE}/yoga/levels`);
+          const result = await response.json();
+          if (response.ok && result.success && Array.isArray(result.data) && result.data.length) {
+            levelsCache = result.data;
+          }
+        } catch (e) {
+          // Keep fallback levels if API is offline
+        }
+        displayLevels(levelsCache);
+      }
+
+      window.openAddLevelModal = function () {
+        document.getElementById("addLevelModal").classList.add("show");
+      };
+
+      window.closeAddLevelModal = function () {
+        document.getElementById("addLevelModal").classList.remove("show");
+        document.getElementById("addLevelForm").reset();
+      };
+
+      document.getElementById("addLevelForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        alert("Level creation requires Content Helper access and a connected API.");
+        closeAddLevelModal();
+      });
+
+      document.getElementById("addLevelModal").addEventListener("click", (e) => {
+        if (e.target.id === "addLevelModal") {
+          closeAddLevelModal();
+        }
+      });
+
+      // Show add button only for authenticated Content Helpers
+      try {
+        const userData = JSON.parse(localStorage.getItem("userData") || "null");
+        if (userData && userData.userType === "Content Helper") {
+          document.getElementById("addLevelBtn").style.display = "block";
+        }
+      } catch (e) {}
+
+      loadLevelsFromApi();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pre-session check-in | MindBalance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <link rel="stylesheet" href="care.css?v=checkin-end" />
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+    <div class="care-page">
+      <div class="care-hero">
+        <h1>Pre-session check-in</h1>
+        <p>Talk with Sam before your appointment. Sam prepares a private brief so your therapist can see what has been weighing on you.</p>
+      </div>
+
+      <div class="care-card checkin-disclaimer">
+        <strong>Research prototype, not a medical device.</strong>
+        Sam does not diagnose, prescribe, or replace a licensed clinician. The summary is a provisional impression for your therapist.
+        If you are in crisis, contact local emergency services or call/text 988, or visit findahelpline.com.
+      </div>
+
+      <section class="care-card" id="consentCard">
+        <h3>Before you begin</h3>
+        <p class="care-muted">Your answers are used to prepare a therapist brief. The clinical summary is shown to your therapist, not as a diagnosis for you.</p>
+        <label class="checkin-consent">
+          <input type="checkbox" id="consentBox" />
+          I understand Sam is a check-in assistant and that my therapist will review the brief before the session.
+        </label>
+        <p class="alert-inline" id="checkinError"></p>
+        <button class="mb-btn" type="button" id="startCheckinBtn">Begin check-in</button>
+      </section>
+
+      <section class="care-card" id="chatCard" hidden>
+        <h3>Check-in with Sam</h3>
+        <p class="care-muted" id="checkinStatus">Sam is ready.</p>
+        <div class="chat-box checkin-chat" id="checkinChat"></div>
+        <form id="checkinForm" class="care-form">
+          <label for="checkinMessage">Your message</label>
+          <textarea id="checkinMessage" rows="3" placeholder="Share what has been on your mind"></textarea>
+          <div class="chat-actions">
+            <button class="mb-btn" type="submit" id="sendCheckinBtn">Send</button>
+            <button class="mb-btn mb-btn-secondary" type="button" id="endCheckinBtn">End check-in</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="care-card" id="doneCard" hidden>
+        <h3>Check-in saved</h3>
+        <p id="doneText">Your therapist can review the brief before the session.</p>
+        <a class="mb-btn" href="client.html">Back to client home</a>
+      </section>
+    </div>
+    <div id="footer-root" class="mb-footer-host"></div>
+    <div class="checkin-end-overlay" id="checkinEndOverlay" hidden>
+      <div class="checkin-end-stage">
+        <div class="checkin-end-rings" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="checkin-end-orb" aria-hidden="true">
+          <svg class="checkin-end-check" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="23"></circle>
+            <path d="M15 27.5 L22.5 35 L37.5 18.5"></path>
+          </svg>
+        </div>
+        <h2 id="checkinEndTitle">Saving your check-in</h2>
+        <p id="checkinEndText">Sam is preparing the private brief for your therapist.</p>
+      </div>
+    </div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script src="js/care.js"></script>
+    <script src="js/checkin.js?v=checkin-bg2"></script>
+  </body>
+</html>

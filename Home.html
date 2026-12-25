@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+    <link href="theme.css" rel="stylesheet" />
+    <link href="header.css" rel="stylesheet" />
+    <link href="auth-modal.css?v=glass" rel="stylesheet" />
+    <link href="Footer.css" rel="stylesheet" />
+    <link href="Signin.css" rel="stylesheet" />
+    <link href="Home.css" rel="stylesheet" />
+    <link href="text.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="HomePageContainer">
+      <!-- Glass header injected in-page so blur stays over the home background -->
+      <div id="header-root" class="mb-header-host"></div>
+      <!-- Authentication is handled by global auth modal (js/authModal.js) -->
+      <div class="HomePageContent">
+
+        <!-- Welcome -->
+        <div class="WelcomeContainer">
+          <div class="WelcomeContent">
+            <div class="TitleQuote">
+              <span class="brand-kicker">MindBalance</span>
+              <h1 class="hero-title">Where Stillness Meets Transformation.</h1>
+              <p class="hero-copy">
+                Find respite from the noise and reconnect with your inner peace.
+                Our unique approach, inspired by the tranquility of karesansui,
+                guides you towards a life of balance, simplicity, and profound
+                well-being.
+              </p>
+              <div class="hero-actions">
+                <a class="mb-btn" href="index.html">Talk to AI Guide</a>
+                <a class="mb-btn mb-btn-secondary" href="breathing.html">Start Breathing</a>
+              </div>
+            </div>
+            <div class="SquaredImage d-flex flex-column align-items-end">
+              <img
+                src="Images/WelcomeBackground-Square.jpg"
+                class="img-fluid"
+                alt="MindBalance welcome"
+              />
+            </div>
+          </div>
+        </div>
+        <!-- 💲 Our Properties -->
+        <div class="OurPropertiesContainer">
+          <div class="OurPropertiesContent">
+            <!-- for desktop  -->
+            <div class="outer d-none d-md-block">
+              <div class="slider">
+                <!-- 01 Yoga -->
+                <section>
+                  <div class="Properties">
+                    <div class="col-6">
+                      <a class="no-underline" href="yoga.html">
+                        <img
+                          src="Images/Yoga-Squared.jpg"
+                          class="img-fluid PropertiesImage"
+                      /></a>
+                    </div>
+                    <div class="col-6">
+                      <a class="no-underline" href="yoga.html">
+                        <div class="PropertiesDescription">
+                          <p class="text-2 m-0">01</p>
+                          <p class="text-3 m-0">Yoga</p>
+                          <p class="text-4">
+                            Flow Freely. Breathe Deeply. Live Mindfully.
+                          </p>
+                        </div>
+                      </a>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 02 Therapy -->
+                <section>
+                  <div class="Properties">
+                    <div class="col-6">
+                      <a href="TherapySession.html">
+                        <img
+                          src="Images/image-generator (2).png"
+                          class="img-fluid PropertiesImage"
+                        />
+                      </a>
+                    </div>
+
+                    <div class="col-6">
+                      <a href="TherapySession.html">
+                        <div class="PropertiesDescription">
+                          <p class="text-2 m-0">02</p>
+                          <p class="text-3 m-0">Therapy Sessions</p>
+                          <p class="text-4">
+                            Your Healing Journey, Guided with Care.
+                          </p>
+                        </div>
+                      </a>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 03 Breathing -->
+                <section>
+                  <div class="Properties">
+                    <div class="col-6">
+                      <a href="breathing.html">
+                        <img
+                          src="Images/image-generator (1).png"
+                          class="img-fluid PropertiesImage"
+                        />
+                      </a>
+                    </div>
+                    <div class="col-6">
+                      <a href="breathing.html">
+                        <div class="PropertiesDescription">
+                          <p class="text-2 m-0">03</p>
+                          <p class="text-3 m-0">Breathing Techniques</p>
+                          <p class="text-4">
+                            Your Journey to Stillness Begins with Breath.
+                          </p>
+                        </div>
+                      </a>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+            <!-- Mobile -->
+            <div class="d-flex flex-column align-items-center d-md-none mobile-properties">
+              <div class="Properties">
+                <div class="col-6">
+                  <a href="yoga.html">
+                    <img
+                      src="Images/Yoga-Squared.jpg"
+                      class="img-fluid PropertiesImage"
+                      alt="Yoga"
+                    />
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="yoga.html">
+                    <div class="PropertiesDescription">
+                      <p class="text-2 m-0">01</p>
+                      <p class="text-3 m-0">Yoga</p>
+                      <p class="text-4">
+                        Flow Freely. Breathe Deeply. Live Mindfully.
+                      </p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+              <div class="Properties">
+                <div class="col-6">
+                  <a href="TherapySession.html">
+                    <div class="PropertiesDescription">
+                      <p class="text-2 m-0">02</p>
+                      <p class="text-3 m-0">Therapy Sessions</p>
+                      <p class="text-4">
+                        Your Healing Journey, Guided with Care.
+                      </p>
+                    </div>
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="TherapySession.html">
+                    <img
+                      src="Images/image-generator (2).png"
+                      class="img-fluid PropertiesImage"
+                      alt="Therapy Sessions"
+                    />
+                  </a>
+                </div>
+              </div>
+              <div class="Properties">
+                <div class="col-6">
+                  <a href="breathing.html">
+                    <img
+                      src="Images/image-generator (1).png"
+                      class="img-fluid PropertiesImage"
+                      alt="Breathing Techniques"
+                    />
+                  </a>
+                </div>
+                <div class="col-6">
+                  <a href="breathing.html">
+                    <div class="PropertiesDescription">
+                      <p class="text-2 m-0">03</p>
+                      <p class="text-3 m-0">Breathing Techniques</p>
+                      <p class="text-4">
+                        Your Journey to Stillness Begins with Breath.
+                      </p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 💲 who is us  -->
+        <div class="WhoIsUsContainer text-center">
+          <div class="WhoIsUsContent py-5">
+            <div class="who-container">
+              <h2 class="text-3">Who We Are</h2>
+              <div class="w-100 d-flex align-items-center flex-column">
+                <p class="w-100 w-md-75 w-lg-50 text-5">
+                  We are a team of compassionate professionals dedicated to
+                  supporting mental well-being through understanding, empathy,
+                  and science-based care. Our mission is to help individuals
+                  find balance, healing, and hope in their mental health
+                  journey.
+                </p>
+              </div>
+
+              <div class="values">
+                <div class="value-card">
+                  <h3>Empathy</h3>
+                  <p>
+                    We listen without judgment and care deeply about every
+                    individual.
+                  </p>
+                </div>
+
+                <div class="value-card">
+                  <h3>Growth</h3>
+                  <p>
+                    We believe in progress — one step, one day, one moment at a
+                    time.
+                  </p>
+                </div>
+
+                <div class="value-card">
+                  <h3>Trust</h3>
+                  <p>Your safety and privacy are always our top priority.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="footer-root" class="mb-footer-host"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.1.14/dist/lenis.min.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js?v=glass"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script type="module" src="Home.js"></script>
+  </body>
+</html>

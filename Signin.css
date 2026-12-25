@@ -1,0 +1,203 @@
+:root {
+  --mb-white: #f8f8f8;
+  --mb-serif: "Instrument Serif", sans-serif;
+  --mb-dark-grey: #3a3a3a;
+  --mb-light-grey: #4c4c4c;
+  --mb-golden-beige: #5a4635;
+  --mb-golden-brown: #c49a6c;
+}
+
+/* 💠 Glass Effect Card */
+.mb-glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 255, 255, 0.15)
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(90, 70, 53, 0.25);
+  overflow: hidden;
+  padding: 1.5rem;
+  text-align: center;
+  position: relative;
+  min-width: 380px;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* 💫 Modal Container */
+.mb-modal {
+  display: none;
+  position: fixed;
+  z-index: 99;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(58, 58, 58, 0.4);
+  backdrop-filter: blur(10px);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Show Modal */
+.mb-modal.show {
+  display: flex;
+}
+
+/* ✨ Close Button */
+.mb-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 1.5rem;
+  color: var(--mb-light-grey);
+  cursor: pointer;
+}
+
+/* 🪶 Title */
+.mb-modal-title {
+  color: var(--mb-golden-beige);
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-family: var(--mb-serif);
+}
+
+/* 🌊 Input Fields */
+.mb-input-field {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  padding: 10px 15px;
+  margin-bottom: 1rem;
+  color: var(--mb-light-grey);
+  transition: all 0.3s ease;
+  font-size: 1rem;
+}
+
+.mb-input-field:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--mb-golden-brown);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* 🌅 Button */
+.mb-btn {
+  background: linear-gradient(
+    135deg,
+    var(--mb-golden-beige),
+    var(--mb-golden-brown)
+  );
+  border: none;
+  border-radius: 12px;
+  padding: 10px 20px;
+  color: var(--mb-white);
+  cursor: pointer;
+  width: 100%;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.mb-btn:hover {
+  background: linear-gradient(
+    135deg,
+    var(--mb-golden-brown),
+    var(--mb-golden-beige)
+  );
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(90, 70, 53, 0.3);
+}
+
+/* Links & Text */
+.mb-switch-text {
+  margin-top: 1rem;
+  color: var(--mb-light-grey);
+}
+
+.mb-switch-text a {
+  color: var(--mb-golden-brown);
+  text-decoration: none;
+}
+
+.mb-switch-text a:hover {
+  text-decoration: underline;
+}
+
+/* Logo */
+.mb-logo-img {
+  width: 100px;
+  margin: 0 auto 1rem;
+}
+
+.mb-logo-container {
+  display: flex;
+  justify-content: center;
+}
+
+/* Open Button */
+.mb-open-btn {
+  color: var(--mb-golden-brown);
+  font-weight: 600;
+  text-decoration: none;
+  font-family: var(--mb-serif);
+  font-size: 1.1rem;
+}
+
+/* Form Group Layout */
+.mb-form-group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.mb-form-group label {
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: var(--mb-light-grey);
+}
+
+.mb-form-group input + label {
+  margin-top: 4px;
+}
+
+/* Hide inner scrollbars / arrows on the glass card */
+.mb-glass-card::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.mb-glass-card {
+  scrollbar-width: none; /* Firefox */
+}
+
+/* 📱 Responsive adjustments for small screens */
+@media (max-width: 576px) {
+  .mb-modal {
+    padding: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .mb-glass-card {
+    min-width: auto;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 90vh;
+    padding: 1.5rem;
+    border-radius: 16px;
+  }
+
+  .mb-input-field {
+    width: 100%;
+  }
+
+  .mb-logo-img {
+    width: 80px;
+  }
+}

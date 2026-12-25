@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Care Hub | MindBalance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <link rel="stylesheet" href="care.css?v=mood-emoji" />
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+    <div class="care-page">
+      <div class="care-hero">
+        <h1>Care Hub</h1>
+        <p>Book sessions, track mood, journal, complete homework, pay, and open the self-help library.</p>
+      </div>
+      <div class="care-nav">
+        <button data-panel="book" class="active">Booking</button>
+        <button data-panel="mood">Mood</button>
+        <button data-panel="journal">Journal</button>
+        <button data-panel="homework">Homework</button>
+        <button data-panel="pay">Pay</button>
+        <button data-panel="library">Library</button>
+        <a href="client.html">Client home</a>
+      </div>
+      <p class="alert-inline" id="careError"></p>
+
+      <section class="care-panel active" id="panel-book">
+        <div class="care-card care-form">
+          <label for="bookTherapist">Therapist</label>
+          <select id="bookTherapist">
+            <option value="">Choose a therapist</option>
+          </select>
+          <label for="bookType">Session type</label>
+          <select id="bookType"><option value="video">Video call</option><option value="voice">Voice call</option><option value="chat">Private text chat</option></select>
+          <label for="bookSlot">Available slot</label>
+          <p class="care-muted" id="slotStatus">Choose a therapist to see open times.</p>
+          <div id="slotChoices" class="slot-choices" role="listbox" aria-label="Available times"></div>
+          <select id="bookSlot">
+            <option value="">Choose an available time</option>
+          </select>
+          <label for="reminderChannel">Reminder channel</label>
+          <select id="reminderChannel"><option value="email">Email</option><option value="sms">SMS</option></select>
+          <label for="reminderPhone">Phone for SMS reminders</label>
+          <input id="reminderPhone" placeholder="+961..." />
+          <button class="mb-btn" type="button" id="loadSlotsBtn">Refresh slots</button>
+          <button class="mb-btn" type="button" id="bookBtn">Book session</button>
+        </div>
+        <h3>My appointments</h3>
+        <div id="apptList"></div>
+        <h3>Reminders</h3>
+        <div id="noteList"></div>
+      </section>
+
+      <section class="care-panel" id="panel-mood">
+        <form class="care-card care-form" id="moodForm">
+          <label>How are you feeling?</label>
+          <input type="hidden" name="score" id="moodScore" />
+          <div class="mood-emojis" id="moodEmojis" role="radiogroup" aria-label="Mood from 1 to 10"></div>
+          <p class="care-muted" id="moodPicked">Choose an emoji. Each one has a value from 1 to 10.</p>
+          <textarea name="note" placeholder="Optional note"></textarea>
+          <button class="mb-btn" type="submit">Save mood</button>
+        </form>
+        <div id="moodList"></div>
+      </section>
+
+      <section class="care-panel" id="panel-journal">
+        <form class="care-card care-form" id="journalForm">
+          <input name="title" placeholder="Title" required />
+          <textarea name="body" rows="4" placeholder="Write freely..." required></textarea>
+          <button class="mb-btn" type="submit">Save entry</button>
+        </form>
+        <div id="journalList"></div>
+      </section>
+
+      <section class="care-panel" id="panel-homework">
+        <div id="hwList"></div>
+      </section>
+
+      <section class="care-panel" id="panel-pay">
+        <form class="care-card care-form" id="payForm">
+          <input name="therapistID" type="number" placeholder="Therapist ID" required />
+          <input name="appointmentID" type="number" placeholder="Appointment ID (optional)" />
+          <select name="packageType">
+            <option value="single">Single session</option>
+            <option value="pack4">Package of 4</option>
+            <option value="pack8">Package of 8</option>
+            <option value="sliding">Sliding scale</option>
+          </select>
+          <input name="amount" type="number" step="0.01" placeholder="Amount" required />
+          <button class="mb-btn" type="submit">Pay securely (demo)</button>
+        </form>
+      </section>
+
+      <section class="care-panel" id="panel-library">
+        <div class="care-grid" id="libGrid"></div>
+      </section>
+    </div>
+    <div id="footer-root" class="mb-footer-host"></div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script src="js/care.js"></script>
+    <script>
+      if (!requireRole(["Patient"])) { /* redirected */ }
+      const bookId = new URLSearchParams(location.search).get("book") || sessionStorage.getItem("bookTherapistId");
+
+      function parseCareDate(value) {
+        if (!value) return null;
+        const text = String(value);
+        const hasZone = /Z$|[+-]\d{2}:\d{2}$/.test(text);
+        return new Date(hasZone ? text : text + "Z");
+      }
+
+      function formatSlotRange(slot) {
+        const start = parseCareDate(slot.startsAt);
+        const end = parseCareDate(slot.endsAt);
+        if (!start) return "Open time";
+        const startText = start.toLocaleString();
+        if (!end) return startText;
+        return startText + " – " + end.toLocaleTimeString();
+      }
+
+      function setSelectedSlot(slotId) {
+        bookSlot.value = slotId ? String(slotId) : "";
+        slotChoices.querySelectorAll(".slot-choice").forEach((btn) => {
+          const selected = btn.dataset.slotId === String(slotId);
+          btn.classList.toggle("selected", selected);
+          btn.setAttribute("aria-selected", selected ? "true" : "false");
+        });
+      }
+
+      async function loadTherapists() {
+        const result = await careFetch("/care/directory");
+        const rows = (result.data || []).filter((t) => !t.isBanned);
+        bookTherapist.innerHTML = `<option value="">Choose a therapist</option>` + rows.map((t) =>
+          `<option value="${t.userID}">${t.name}</option>`
+        ).join("");
+        if (bookId && rows.some((t) => String(t.userID) === String(bookId))) {
+          bookTherapist.value = String(bookId);
+        }
+      }
+
+      async function loadSlots() {
+        careError.textContent = "";
+        slotChoices.innerHTML = "";
+        bookSlot.innerHTML = `<option value="">Choose an available time</option>`;
+        if (!bookTherapist.value) {
+          slotStatus.textContent = "Choose a therapist to see open times.";
+          return;
+        }
+        slotStatus.textContent = "Loading open times...";
+        try {
+          const result = await careFetch("/appointments/slots/" + bookTherapist.value);
+          const slots = result.data || [];
+          if (!slots.length) {
+            slotStatus.textContent = "This therapist has no upcoming open times. Ask them to publish a future start and end time.";
+            return;
+          }
+          slotStatus.textContent = slots.length === 1 ? "1 open time. Select it to book." : slots.length + " open times. Select one to book.";
+          bookSlot.innerHTML = `<option value="">Choose an available time</option>` + slots.map((s) =>
+            `<option value="${s.slotID}">${formatSlotRange(s)}</option>`
+          ).join("");
+          slotChoices.innerHTML = slots.map((s) =>
+            `<button type="button" class="slot-choice" role="option" data-slot-id="${s.slotID}" aria-selected="false">${formatSlotRange(s)}</button>`
+          ).join("");
+          slotChoices.querySelectorAll(".slot-choice").forEach((btn) => {
+            btn.onclick = () => setSelectedSlot(btn.dataset.slotId);
+          });
+          setSelectedSlot(slots[0].slotID);
+        } catch (e) {
+          slotStatus.textContent = "Could not load open times.";
+          careError.textContent = e.message;
+        }
+      }
+
+      document.querySelectorAll(".care-nav button[data-panel]").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll(".care-panel").forEach((p) => p.classList.remove("active"));
+          document.getElementById("panel-" + btn.dataset.panel).classList.add("active");
+        };
+      });
+      const hashPanel = (location.hash || "").replace("#", "");
+      if (hashPanel) {
+        const target = document.querySelector('.care-nav button[data-panel="' + hashPanel + '"]');
+        if (target) target.click();
+      }
+
+      async function refreshAppointments() {
+        const result = await careFetch("/appointments");
+        apptList.innerHTML = (result.data || []).map((a) => `
+          <div class="care-card">
+            <strong>${a.sessionType}</strong> · ${new Date(a.startsAt).toLocaleString()} · ${a.status} · ${a.paymentStatus}
+            <div class="chat-actions">
+              <a class="mb-btn" href="session.html?id=${a.appointmentID}">Join</a>
+              <button class="mb-btn mb-btn-secondary" onclick="cancelAppt(${a.appointmentID})">Cancel</button>
+            </div>
+          </div>`).join("") || "<p>No appointments yet.</p>";
+      }
+      window.cancelAppt = async (id) => { await careFetch("/appointments/" + id + "/cancel", { method: "POST" }); refreshAppointments(); };
+
+      bookTherapist.onchange = () => loadSlots();
+      bookSlot.onchange = () => setSelectedSlot(bookSlot.value);
+      loadSlotsBtn.onclick = () => loadSlots();
+      bookBtn.onclick = async () => {
+        try {
+          if (!bookSlot.value) throw new Error("Please choose an available slot");
+          await careFetch("/care/reminder-channel", { method: "POST", body: JSON.stringify({ channel: reminderChannel.value, phone: reminderPhone.value }) });
+          await careFetch("/appointments", { method: "POST", body: JSON.stringify({ slotID: Number(bookSlot.value), sessionType: bookType.value }) });
+          careError.textContent = "Session booked.";
+          await refreshAppointments();
+          await loadSlots();
+        } catch (e) { careError.textContent = e.message; }
+      };
+
+      const moodFaces = [
+        { score: 1, emoji: "😭", label: "Very low" },
+        { score: 2, emoji: "😢", label: "Low" },
+        { score: 3, emoji: "😔", label: "Sad" },
+        { score: 4, emoji: "😕", label: "Uneasy" },
+        { score: 5, emoji: "😐", label: "Okay" },
+        { score: 6, emoji: "🙂", label: "Calm" },
+        { score: 7, emoji: "😊", label: "Good" },
+        { score: 8, emoji: "😄", label: "Happy" },
+        { score: 9, emoji: "😁", label: "Very good" },
+        { score: 10, emoji: "🤩", label: "Great" }
+      ];
+      function moodFace(score) {
+        return moodFaces.find((item) => item.score === Number(score)) || { score: score, emoji: "😐", label: "Mood" };
+      }
+      function setMoodScore(score) {
+        moodScore.value = String(score);
+        moodEmojis.querySelectorAll(".mood-emoji").forEach((btn) => {
+          const selected = Number(btn.dataset.score) === Number(score);
+          btn.classList.toggle("selected", selected);
+          btn.setAttribute("aria-checked", selected ? "true" : "false");
+        });
+        const face = moodFace(score);
+        moodPicked.textContent = face.emoji + " " + face.label + " · " + face.score + "/10";
+      }
+      moodEmojis.innerHTML = moodFaces.map((face) =>
+        `<button type="button" class="mood-emoji" role="radio" aria-checked="false" data-score="${face.score}" title="${face.label} (${face.score}/10)">
+          <span class="mood-face">${face.emoji}</span>
+          <span class="mood-value">${face.score}</span>
+        </button>`
+      ).join("");
+      moodEmojis.querySelectorAll(".mood-emoji").forEach((btn) => {
+        btn.onclick = () => setMoodScore(btn.dataset.score);
+      });
+
+      moodForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(moodForm);
+        const score = Number(fd.get("score"));
+        if (!score) {
+          careError.textContent = "Please choose a mood emoji.";
+          return;
+        }
+        try {
+          await careFetch("/care/mood", { method: "POST", body: JSON.stringify({ score, note: fd.get("note") }) });
+          careError.textContent = "";
+          moodForm.reset();
+          moodScore.value = "";
+          moodPicked.textContent = "Choose an emoji. Each one has a value from 1 to 10.";
+          moodEmojis.querySelectorAll(".mood-emoji").forEach((btn) => {
+            btn.classList.remove("selected");
+            btn.setAttribute("aria-checked", "false");
+          });
+          loadMood();
+        } catch (err) {
+          careError.textContent = err.message;
+        }
+      };
+      async function loadMood() {
+        const result = await careFetch("/care/mood");
+        moodList.innerHTML = (result.data || []).map((m) => {
+          const face = moodFace(m.score);
+          return `<div class="care-card"><span class="mood-history-face">${face.emoji}</span> ${face.label} · ${m.score}/10 · ${m.note || ""} · ${new Date(m.createdAt).toLocaleString()}</div>`;
+        }).join("") || "<p>No mood entries yet.</p>";
+      }
+
+      journalForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(journalForm);
+        await careFetch("/care/journal", { method: "POST", body: JSON.stringify({ title: fd.get("title"), body: fd.get("body") }) });
+        loadJournal();
+      };
+      async function loadJournal() {
+        const result = await careFetch("/care/journal");
+        journalList.innerHTML = (result.data || []).map((j) => `<div class="care-card"><strong>${j.title}</strong><p>${j.body}</p></div>`).join("");
+      }
+
+      async function loadHw() {
+        const result = await careFetch("/care/homework");
+        hwList.innerHTML = (result.data || []).map((h) => `<div class="care-card"><strong>${h.title}</strong><p>${h.instructions}</p><p>${h.status}</p>
+          ${h.status !== "completed" ? `<button class="mb-btn" onclick="completeHw(${h.homeworkID})">Mark complete</button>` : ""}</div>`).join("") || "<p>No homework yet.</p>";
+      }
+      window.completeHw = async (id) => { await careFetch("/care/homework/" + id + "/complete", { method: "POST" }); loadHw(); };
+
+      payForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const fd = new FormData(payForm);
+        await careFetch("/care/pay", { method: "POST", body: JSON.stringify({
+          therapistID: Number(fd.get("therapistID")),
+          appointmentID: fd.get("appointmentID") ? Number(fd.get("appointmentID")) : null,
+          packageType: fd.get("packageType"),
+          amount: Number(fd.get("amount"))
+        })});
+        careError.textContent = "Payment recorded.";
+      };
+
+      async function loadLib() {
+        const result = await careFetch("/care/library");
+        libGrid.innerHTML = (result.data || []).map((i) => `<article class="care-card"><h3>${i.title}</h3><p class="care-muted">${i.category}</p><p>${i.summary || ""}</p>
+          ${i.contentUrl ? `<a href="${i.contentUrl}">Open</a>` : `<p>${i.body || ""}</p>`}</article>`).join("");
+      }
+
+      async function loadNotes() {
+        const result = await careFetch("/care/notifications");
+        noteList.innerHTML = (result.data || []).map((n) => `<div class="care-card"><strong>${n.title}</strong> (${n.channel})<p>${n.body}</p></div>`).join("") || "<p>No reminders yet.</p>";
+      }
+
+      Promise.all([loadTherapists(), refreshAppointments(), loadMood(), loadJournal(), loadHw(), loadLib(), loadNotes()])
+        .then(() => loadSlots())
+        .catch((e) => careError.textContent = e.message);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Private Chat | MindBalance</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="care.css" />
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+    <div class="care-page">
+      <div class="care-hero"><h1>Private 1-to-1 chat</h1><p>Messages are encrypted at rest. Use report or block if needed.</p></div>
+      <div class="chat-actions" style="margin-bottom:10px">
+        <button class="mb-btn mb-btn-secondary" id="reportBtn">Report</button>
+        <button class="mb-btn mb-btn-secondary" id="blockBtn">Block</button>
+      </div>
+      <div class="chat-box" id="chatBox"></div>
+      <form class="care-form" id="chatForm">
+        <input id="chatText" placeholder="Write a private message" required />
+        <button class="mb-btn" type="submit">Send</button>
+      </form>
+      <p class="alert-inline" id="chatError"></p>
+    </div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/care.js"></script>
+    <script>
+      if (!requireRole(["Patient", "Therapist"])) { /* redirected */ }
+      const params = new URLSearchParams(location.search);
+      let threadId = null;
+      let otherId = Number(params.get("therapist") || params.get("client") || sessionStorage.getItem("chatOtherId") || 0);
+
+      async function open() {
+        if (!otherId) {
+          const dir = await careFetch("/care/directory");
+          const first = (dir.data || []).filter((t) => !t.isBanned)[0];
+          if (!first) throw new Error("No therapist available for chat");
+          otherId = first.userID;
+        }
+        sessionStorage.setItem("chatOtherId", String(otherId));
+        const payload = params.get("client") ? { clientID: otherId } : { therapistID: otherId };
+        const opened = await careFetch("/chat/thread", { method: "POST", body: JSON.stringify(payload) });
+        threadId = opened.data.threadID;
+        await load();
+      }
+      async function load() {
+        const result = await careFetch("/chat/thread/" + threadId);
+        const me = careUser()?.userId;
+        chatBox.innerHTML = (result.data || []).map((m) => `<p class="chat-line"><strong>${m.senderID === me ? "You" : "Them"}:</strong> ${m.text}</p>`).join("");
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+      chatForm.onsubmit = async (e) => {
+        e.preventDefault();
+        await careFetch("/chat/thread/" + threadId, { method: "POST", body: JSON.stringify({ text: chatText.value }) });
+        chatText.value = "";
+        load();
+      };
+      reportBtn.onclick = async () => {
+        const reason = prompt("Why are you reporting this chat?");
+        if (!reason) return;
+        await careFetch("/chat/report", { method: "POST", body: JSON.stringify({ reportedUserID: otherId, contextType: "private", contextID: threadId, reason }) });
+        alert("Report submitted");
+      };
+      blockBtn.onclick = async () => {
+        await careFetch("/chat/block", { method: "POST", body: JSON.stringify({ userId: otherId }) });
+        alert("User blocked");
+      };
+      open().catch((e) => chatError.textContent = e.message);
+      setInterval(() => threadId && load().catch(() => {}), 4000);
+    </script>
+  </body>
+</html>

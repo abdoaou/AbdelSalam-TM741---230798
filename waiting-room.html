@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waiting Room | MindBalance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <style>
+      body {
+        padding-top: 110px;
+      }
+
+      .wait-wrap {
+        max-width: 680px;
+        margin: 0 auto 60px;
+        padding: 0 18px;
+      }
+
+      @media (max-width: 640px) {
+        body { padding-top: 96px; }
+        .wait-wrap { padding: 0 12px; }
+        .wait-card { padding: 28px 18px; }
+        .actions { flex-direction: column; }
+        .actions .mb-btn { width: 100%; }
+      }
+
+      .wait-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 18px;
+        padding: 36px 28px;
+        text-align: center;
+        box-shadow: 0 18px 45px rgba(90, 70, 53, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .pulse {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #5a4635, #c49a6c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.6rem;
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(196, 154, 108, 0.45);
+        }
+        50% {
+          transform: scale(1.05);
+          box-shadow: 0 0 0 14px rgba(196, 154, 108, 0);
+        }
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-family: "Noto Serif JP", serif;
+        color: #5a4635;
+      }
+
+      .status-badge {
+        display: inline-block;
+        margin: 8px 0 16px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(196, 154, 108, 0.18);
+        color: #5a4635;
+        font-weight: 700;
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .status-badge.approved {
+        background: #eaf7ee;
+        color: #1f6b3a;
+      }
+
+      .status-badge.rejected {
+        background: #fdecee;
+        color: #8a1f2b;
+      }
+
+      p {
+        color: #4c4c4c;
+        line-height: 1.65;
+        margin: 0 0 12px;
+      }
+
+      .meta {
+        margin-top: 22px;
+        text-align: left;
+        background: #f8f8f8;
+        border-radius: 14px;
+        padding: 16px 18px;
+        border: 1px solid rgba(90, 70, 53, 0.08);
+      }
+
+      .meta div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(90, 70, 53, 0.08);
+        font-size: 0.92rem;
+      }
+
+      .meta div:last-child {
+        border-bottom: none;
+      }
+
+      .meta span:first-child {
+        color: #666;
+      }
+
+      .meta span:last-child {
+        color: #5a4635;
+        font-weight: 600;
+        text-align: right;
+      }
+
+      .actions {
+        margin-top: 24px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      #messageBox {
+        min-height: 24px;
+        margin-top: 10px;
+        color: #5a4635;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-root" class="mb-header-host"></div>
+
+    <div class="wait-wrap">
+      <div class="wait-card">
+        <div class="pulse" id="pulseIcon">⏳</div>
+        <h1>Therapist Waiting Room</h1>
+        <div class="status-badge" id="statusBadge">Pending Review</div>
+        <p id="statusText">
+          Thank you for registering. Your profile and psychology degree document
+          are being reviewed. You will gain full therapist access once approved.
+        </p>
+        <div id="messageBox"></div>
+
+        <div class="meta" id="metaBox">
+          <div><span>Name</span><span id="metaName">—</span></div>
+          <div><span>Email</span><span id="metaEmail">—</span></div>
+          <div><span>Specialization</span><span id="metaSpec">—</span></div>
+          <div><span>Experience</span><span id="metaExp">—</span></div>
+          <div><span>Clinic</span><span id="metaClinic">—</span></div>
+          <div><span>Degree Document</span><span id="metaDegree">Uploaded</span></div>
+        </div>
+
+        <div class="actions">
+          <button class="mb-btn" id="refreshBtn" type="button">Refresh Status</button>
+          <a class="mb-btn mb-btn-secondary" href="Home.html">Back to Home</a>
+          <button class="mb-btn mb-btn-secondary" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/portal.js"></script>
+    <script>
+      const API_BASE = "http://localhost:5000/api";
+
+      function getAuth() {
+        const token = localStorage.getItem("authToken");
+        const raw = localStorage.getItem("userData");
+        if (!token || !raw) return null;
+        try {
+          return { token, user: JSON.parse(raw) };
+        } catch {
+          return null;
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("userData");
+        window.location.href = "Home.html";
+      }
+
+      function renderStatus(user) {
+        const status = (user.approvalStatus || user.ApprovalStatus || "Pending").toLowerCase();
+        const badge = document.getElementById("statusBadge");
+        const text = document.getElementById("statusText");
+        const icon = document.getElementById("pulseIcon");
+        const message = document.getElementById("messageBox");
+
+        document.getElementById("metaName").textContent = user.fullName || user.FullName || "—";
+        document.getElementById("metaEmail").textContent = user.email || user.Email || "—";
+        document.getElementById("metaSpec").textContent =
+          user.specialization || user.Specialization || "—";
+        const years = user.yearsOfExperience ?? user.YearsOfExperience;
+        document.getElementById("metaExp").textContent =
+          years === null || years === undefined ? "—" : `${years} years`;
+        const hasClinic = user.hasClinic ?? user.HasClinic;
+        const clinicName = user.clinicName || user.ClinicName;
+        const clinicAddress = user.clinicAddress || user.ClinicAddress;
+        document.getElementById("metaClinic").textContent = hasClinic
+          ? `${clinicName || "Yes"}${clinicAddress ? " — " + clinicAddress : ""}`
+          : "No clinic";
+        document.getElementById("metaDegree").textContent =
+          user.degreeDocument || user.DegreeDocument ? "Uploaded" : "Missing";
+
+        badge.className = "status-badge";
+        if (status === "approved") {
+          badge.classList.add("approved");
+          badge.textContent = "Approved";
+          icon.textContent = "✓";
+          text.textContent =
+            "Your therapist profile has been accepted. You can now use MindBalance as a verified therapist.";
+          message.textContent = "Redirecting to your therapist portal...";
+          setTimeout(() => (window.location.href = "therapist.html"), 1800);
+        } else if (status === "rejected") {
+          badge.classList.add("rejected");
+          badge.textContent = "Rejected";
+          icon.textContent = "!";
+          text.textContent =
+            user.rejectionReason ||
+            user.RejectionReason ||
+            "Your application was not approved. Please contact support or register again with valid documents.";
+          message.textContent = "";
+        } else {
+          badge.textContent = "Pending Review";
+          icon.textContent = "⏳";
+          text.textContent =
+            "Your application is still under review. Please wait while an admin verifies your psychology degree.";
+          message.textContent = "This page refreshes automatically every 20 seconds.";
+        }
+      }
+
+      async function loadStatus() {
+        const auth = getAuth();
+        if (!auth) {
+          window.location.href = "Home.html";
+          return;
+        }
+
+        if (auth.user.userType && auth.user.userType !== "Therapist") {
+          window.location.href = typeof portalHome === "function" ? portalHome(auth.user) : "Home.html";
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_BASE}/therapists/me/status`, {
+            headers: {
+              Authorization: `Bearer ${auth.token}`
+            }
+          });
+
+          const result = await response.json();
+          if (!response.ok || !result.success) {
+            throw new Error(result.error || "Could not load status");
+          }
+
+          const user = result.data;
+          localStorage.setItem(
+            "userData",
+            JSON.stringify({
+              userId: user.userID || user.userId,
+              fullName: user.fullName,
+              email: user.email,
+              userType: user.userType,
+              profilePhoto: user.profilePhoto,
+              approvalStatus: user.approvalStatus,
+              specialization: user.specialization,
+              yearsOfExperience: user.yearsOfExperience,
+              degreeDocument: user.degreeDocument,
+              rejectionReason: user.rejectionReason
+            })
+          );
+          renderStatus(user);
+        } catch (err) {
+          document.getElementById("messageBox").textContent =
+            err.message || "Unable to refresh status. Is the API running?";
+          // Fallback to localStorage snapshot
+          renderStatus(auth.user);
+        }
+      }
+
+      document.getElementById("refreshBtn").addEventListener("click", loadStatus);
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+
+      loadStatus();
+      setInterval(loadStatus, 20000);
+    </script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+  </body>
+</html>

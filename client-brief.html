@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pre-exam brief | MindBalance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="header.css" />
+    <link rel="stylesheet" href="auth-modal.css" />
+    <link rel="stylesheet" href="Footer.css" />
+    <link rel="stylesheet" href="therapist.css" />
+  </head>
+  <body class="therapist-portal">
+    <div id="header-root" class="mb-header-host"></div>
+    <main class="tp-shell">
+      <section class="tp-hero">
+        <div class="tp-hero-copy">
+          <div class="tp-kicker">Before the session</div>
+          <h1 id="briefTitle">Pre-exam brief</h1>
+          <p>Review Sam's provisional check-in summary before you meet this client. Confirm every impression in the session.</p>
+        </div>
+        <aside class="tp-hero-aside">
+          <div>
+            <span>Use</span>
+            <strong>Clinician review</strong>
+          </div>
+          <p>Percentages are criteria coverage from what was discussed, not a diagnostic probability.</p>
+        </aside>
+      </section>
+
+      <p class="tp-status" id="briefError"></p>
+      <section class="tp-panel" id="briefBody">
+        <p class="tp-lead">Loading the latest check-in...</p>
+      </section>
+      <p><a class="mb-btn mb-btn-secondary" href="therapist.html#clients">Back to clients</a></p>
+    </main>
+    <div id="footer-root" class="mb-footer-host"></div>
+    <script src="js/portal.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script src="js/care.js"></script>
+    <script src="js/client-brief.js"></script>
+  </body>
+</html>

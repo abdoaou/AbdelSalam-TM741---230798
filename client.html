@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>MindBalance · Client portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="client-home.css?v=client-home" />
+</head>
+<body>
+  <nav>
+    <a class="logo" href="#top">MindBalance</a>
+    <a href="#top">Client Home</a>
+    <a href="TherapySession.html">Find Therapist</a>
+    <a href="care.html">My Care</a>
+    <a href="community.html">Community</a>
+    <a class="gear" href="settings.html" aria-label="Settings">⚙</a>
+    <a class="signout" href="#" id="clientSignOut">Sign out</a>
+  </nav>
+
+  <header id="top">
+    <div>
+      <h1 id="clientHello">Welcome</h1>
+      <p>Find a therapist, book sessions, track your mood, and use self-help tools in one place.</p>
+      <a class="btn" href="TherapySession.html">Find a therapist</a>
+      <a class="btn alt" href="care.html#mood">Log my mood</a>
+    </div>
+    <div class="breathe"><i></i><i></i><i></i><span id="cue" aria-live="off">Breathe in</span></div>
+    <svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+      <path data-speed=".18" fill="#c49a6c" opacity=".35" d="M0 120Q240 30 520 110T1040 90T1440 70V400H0Z"/>
+      <path data-speed=".09" style="fill:var(--sage)" opacity=".55" d="M0 160Q300 80 660 150T1440 130V400H0Z"/>
+      <path style="fill:var(--bg)" d="M0 200Q360 140 760 190T1440 170V400H0Z"/>
+    </svg>
+  </header>
+
+  <section id="care">
+    <div class="side">
+      <h2>Your path to care</h2>
+      <p>From your first answers to your session.</p>
+      <svg viewBox="0 0 300 240" role="img" aria-label="A path leading through hills towards the sun">
+        <rect width="300" height="240" style="fill:var(--sand)"/>
+        <circle class="float" cx="200" cy="80" r="34" fill="#e8b980"/>
+        <path d="M0 160Q80 90 170 150T300 130V240H0Z" style="fill:var(--sage)"/>
+        <path d="M0 200Q110 140 300 185V240H0Z" fill="#c49a6c"/>
+        <path d="M120 240Q190 205 150 185T185 150" fill="none" stroke="#fff8ee" stroke-width="9" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="list path" id="path">
+      <a class="card" href="intake.html"><h3>Intake</h3><p>Share goals, concerns, language, therapist preference, and budget.</p></a>
+      <a class="card" href="checkin.html"><h3>Pre-session check-in</h3><p>Talk with Sam before your appointment so your therapist can review a private brief.</p></a>
+      <a class="card" href="TherapySession.html"><h3>Find a therapist</h3><p>Browse the directory, reviews, prices, and matching recommendations.</p></a>
+      <a class="card" href="care.html"><h3>Booking and sessions</h3><p>Choose video, voice, or chat, then join upcoming appointments.</p></a>
+      <a class="card" href="care.html#pay"><h3>Payments</h3><p>Pay for a session, a package, or a sliding-scale amount.</p></a>
+    </div>
+  </section>
+
+  <section id="between">
+    <div class="side">
+      <h2>Between sessions</h2>
+      <p>Small habits that keep you steady.</p>
+      <svg viewBox="0 0 300 240" role="img" aria-label="A plant growing in a pot">
+        <rect width="300" height="240" style="fill:var(--sand)"/>
+        <g class="float" style="fill:var(--sage)">
+          <path d="M148 170C150 120 148 90 150 55" stroke="#748a72" stroke-width="5" fill="none"/>
+          <path d="M150 120C90 125 75 90 78 70C125 68 150 90 150 120ZM150 95C200 98 225 70 222 45C175 45 150 65 150 95Z"/>
+          <ellipse cx="150" cy="52" rx="16" ry="28"/>
+        </g>
+        <path d="M110 170H190L178 225H122Z" fill="#c49a6c"/>
+      </svg>
+    </div>
+    <div class="list tiles">
+      <a class="card" href="care.html#mood"><h3>Mood tracker</h3><p>Log how you feel and review your recent mood history.</p></a>
+      <a class="card" href="care.html#journal"><h3>Journal</h3><p>Write private journal entries between sessions.</p></a>
+      <a class="card" href="care.html#homework"><h3>Homework</h3><p>Complete assignments from your therapist.</p></a>
+      <a class="card" href="care.html#library"><h3>Self-help library</h3><p>Breathing, meditation, articles, and short videos.</p></a>
+    </div>
+  </section>
+
+  <section id="together">
+    <div class="side">
+      <h2>Your space</h2>
+      <p>Connect with others and make the portal yours.</p>
+      <svg viewBox="0 0 300 240" role="img" aria-label="Three people sitting together">
+        <rect width="300" height="240" style="fill:var(--sand)"/>
+        <g class="float">
+          <circle cx="80" cy="115" r="26" style="fill:var(--sage)"/>
+          <path d="M35 215Q40 145 80 145T125 215Z" style="fill:var(--sage)"/>
+          <circle cx="220" cy="115" r="26" fill="#a9795a"/>
+          <path d="M175 215Q180 145 220 145T265 215Z" fill="#a9795a"/>
+        </g>
+        <circle cx="150" cy="95" r="31" fill="#c49a6c"/>
+        <path d="M95 225Q100 130 150 130T205 225Z" fill="#c49a6c"/>
+      </svg>
+    </div>
+    <div class="list">
+      <a class="card" href="community.html"><h3>Community</h3><p>Join moderated rooms and psychologist-led support groups.</p></a>
+      <a class="card" href="settings.html"><h3>Settings</h3><p>Update your profile, nickname, and reminder preferences.</p></a>
+    </div>
+  </section>
+
+  <footer>
+    <h2>Take one calm step today</h2>
+    <a class="btn" href="#top">Back to top</a>
+  </footer>
+
+  <script src="js/portal.js"></script>
+  <script src="js/care.js"></script>
+  <script>
+    if (requireRole(["Patient"])) {
+      const user = mbUser();
+      const hello = document.getElementById("clientHello");
+      const firstName = String(user.displayName || user.fullName || "there").trim().split(/\s+/)[0];
+      hello.textContent = "Welcome, " + firstName;
+
+      const pendingSave = sessionStorage.getItem("checkinSavePending");
+      if (pendingSave) {
+        const note = document.createElement("p");
+        note.id = "checkinSaveNote";
+        note.textContent = "Sam is still finishing your private check-in brief in the background.";
+        hello.parentElement.appendChild(note);
+        const pendingAt = Number(pendingSave) || Date.now();
+        const parseWhen = (value) => {
+          if (!value) return 0;
+          const text = String(value);
+          return Date.parse(/Z$|[+-]\d\d:\d\d$/.test(text) ? text : text + "Z") || 0;
+        };
+        const started = Date.now();
+        const poll = async () => {
+          try {
+            const status = await careFetch("/checkin/status");
+            const completedAt = parseWhen(status.data && status.data.lastCompletedAt);
+            if (completedAt && completedAt >= pendingAt - 15000) {
+              sessionStorage.removeItem("checkinSavePending");
+              note.textContent = "Your check-in brief is ready for your therapist.";
+              return;
+            }
+          } catch (_) {}
+          if (Date.now() - started < 240000) setTimeout(poll, 4000);
+          else note.textContent = "Your check-in is still being saved. You can keep using MindBalance.";
+        };
+        poll();
+      }
+    }
+
+    document.getElementById("clientSignOut").addEventListener("click", (event) => {
+      event.preventDefault();
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("userData");
+      location.href = "Home.html";
+    });
+
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const nav = document.querySelector("nav");
+    const path = document.getElementById("path");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    document.querySelectorAll(".card").forEach((card) => io.observe(card));
+
+    function onScroll() {
+      nav.classList.toggle("small", scrollY > 40);
+      const rect = path.getBoundingClientRect();
+      path.style.setProperty("--p", Math.max(0, Math.min(100, (innerHeight * 0.65 - rect.top) / rect.height * 100)) + "%");
+      if (!still) {
+        document.querySelectorAll("[data-speed]").forEach((hill) => {
+          hill.style.transform = `translateY(${-Math.min(scrollY, 500) * hill.dataset.speed}px)`;
+        });
+      }
+    }
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const cue = document.getElementById("cue");
+    if (!still) {
+      let n = 0;
+      setInterval(() => { cue.textContent = (n = 1 - n) ? "Breathe out" : "Breathe in"; }, 5000);
+    }
+  </script>
+</body>
+</html>

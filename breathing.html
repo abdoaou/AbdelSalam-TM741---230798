@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breathing Techniques - MindBalance</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Open+Sans:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="header.css">
+    <link rel="stylesheet" href="auth-modal.css">
+    <link rel="stylesheet" href="Footer.css">
+    <link rel="stylesheet" href="breathing.css">
+</head>
+<body>
+    <div id="header-root" class="mb-header-host"></div>
+
+    <main class="breathing-container">
+        <!-- Technique Selection Section -->
+        <section id="technique-selection" class="technique-selection">
+            <h1>Breathing Techniques</h1>
+            <p class="subtitle">Choose a technique to begin your practice</p>
+            
+            <div class="techniques-grid" id="techniques-grid">
+                <!-- Techniques will be loaded dynamically -->
+                <div class="loading">Loading techniques...</div>
+            </div>
+        </section>
+
+        <!-- Timer Section (hidden initially) -->
+        <section id="timer-section" class="timer-section" style="display: none;">
+            <div class="timer-header">
+                <button id="back-btn" class="back-btn" aria-label="Back to techniques">
+                    ← Back
+                </button>
+                <h2 id="technique-name">Technique Name</h2>
+            </div>
+
+            <div class="timer-container">
+                <!-- Visual Breathing Guide -->
+                <div class="breathing-guide">
+                    <div class="breathing-circle" id="breathing-circle">
+                        <div class="circle-inner">
+                            <div class="phase-label" id="phase-label">Ready</div>
+                            <div class="phase-timer" id="phase-timer">--</div>
+                        </div>
+                    </div>
+                    <div class="progress-ring-container">
+                        <svg class="progress-ring" width="300" height="300">
+                            <circle class="progress-ring-circle" cx="150" cy="150" r="140"></circle>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Session Controls -->
+                <div class="session-controls">
+                    <div class="session-info">
+                        <div class="info-item">
+                            <span class="info-label">Session Progress</span>
+                            <span class="info-value" id="session-progress">0:00 / 0:00</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Cycles Completed</span>
+                            <span class="info-value" id="cycles-count">0</span>
+                        </div>
+                    </div>
+
+                    <div class="control-buttons">
+                        <button id="start-btn" class="btn btn-primary">Start</button>
+                        <button id="pause-btn" class="btn btn-secondary" style="display: none;">Pause</button>
+                        <button id="resume-btn" class="btn btn-secondary" style="display: none;">Resume</button>
+                        <button id="stop-btn" class="btn btn-danger" style="display: none;">Stop</button>
+                    </div>
+                </div>
+
+                <!-- Session Settings -->
+                <div class="session-settings">
+                    <label for="session-duration">Session Duration (minutes):</label>
+                    <div class="value-controls-container">
+                        <button class="value-control" onclick="document.getElementById('session-duration').stepDown();" title="Decrease value" aria-label="Decrease value">-</button>
+                        <input class="value-input" type="number" value="5" name="session-duration" id="session-duration" min="1" max="60">
+                        <button class="value-control" onclick="document.getElementById('session-duration').stepUp();" title="Increase value" aria-label="Increase value">+</button>
+                    </div>
+                    <button id="apply-settings-btn" class="btn btn-small">Apply</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section id="statistics-section" class="statistics-section">
+            <h2>Your Progress</h2>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-sessions">0</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="total-time">0 min</div>
+                    <div class="stat-label">Total Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-sessions">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="footer-root" class="mb-footer-host"></div>
+
+    <script src="js/popup.js"></script>
+    <script src="js/authModal.js"></script>
+    <script src="js/loadHeader.js"></script>
+    <script src="js/loadFooter.js"></script>
+    <script src="breathing.js"></script>
+</body>
+</html>
+
